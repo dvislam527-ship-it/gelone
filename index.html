@@ -1810,7 +1810,7 @@ function xHead(title,rows){
 
 function showR(id,fresh){
   const r0=S.receipts.find(x=>x.id===id);if(!r0)return;const r=rRoot(r0);
-  $("#sheet").innerHTML=(fresh?`<div class="okbar noprint"><span class="okic">✓</span><div><b>سېتىش تاماملاندى</b><small>چەك ${rNo(r0)} ساقلاندى · ${fmt(r0.total)}${r0.par?" · "+rNo(r)+" چېكىگە قوشۇلدى":""}</small></div></div>`:"")+receiptHTML(r)+lossBox(r)+signBtns("r",r)+`<div class="row noprint rbtns" style="margin-top:14px"><button class="btn" onclick="closeM()">${fresh?"تامام":"تاقاش"}</button><button class="btn g" onclick="shareR('${r.id}')">ھەمبەھىرلەش</button><button class="btn g" onclick="dlR('${r.id}')">${window.AndroidBridge?"بېسىش / PDF":"چۈشۈرۈش"}</button></div><div class="row noprint" style="margin-top:10px;justify-content:space-between"><button class="btn s g" onclick="retR('${r.id}')">تاۋار قايتۇرۇش</button></div><div class="row noprint" style="margin-top:6px;justify-content:space-between"><button class="x e" onclick="editFamDate('${r.id}')">✎ چېسلانى تۈزىتىش</button><button class="x e" onclick="editRNote('${r.id}')">✎ ئىزاھات</button><button class="x" title="چەكنى بىكار قىلىش" onclick="voidR('${r.id}')">چەكنى بىكار قىلىش</button></div><div id="rmsg" class="foot noprint"></div>`;
+  $("#sheet").innerHTML=(fresh?`<div class="okbar noprint"><span class="okic">✓</span><div><b>سېتىش تاماملاندى</b><small>چەك ${rNo(r0)} ساقلاندى · ${fmt(r0.total)}${r0.par?" · "+rNo(r)+" چېكىگە قوشۇلدى":""}</small></div></div>`:"")+receiptHTML(r)+lossBox(r)+signBtns("r",r)+`<div class="row noprint rbtns" style="margin-top:14px"><button class="btn" onclick="closeM()">${fresh?"تامام":"تاقاش"}</button><button class="btn g" onclick="shareR('${r.id}')">ھەمبەھىرلەش</button><button class="btn g" onclick="dlR('${r.id}')">${window.AndroidBridge?"بېسىش / PDF":"چۈشۈرۈش"}</button></div><div class="row noprint" style="margin-top:10px;justify-content:space-between"><button class="btn s g" onclick="retR('${r.id}')">تاۋار قايتۇرۇش</button>${r.cid&&famBal(r)>0.004?`<button class="btn s" onclick="payR('${r.id}')">پۇل ئېلىش · قالدۇق ${fmtN(famBal(r))}</button>`:""}</div><div class="row noprint" style="margin-top:6px;justify-content:space-between"><button class="x e" onclick="editFamDate('${r.id}')">✎ چېسلانى تۈزىتىش</button><button class="x e" onclick="editRNote('${r.id}')">✎ ئىزاھات</button><button class="x" title="چەكنى بىكار قىلىش" onclick="voidR('${r.id}')">چەكنى بىكار قىلىش</button></div><div id="rmsg" class="foot noprint"></div>`;
   $("#modal").classList.add("on");
 }
 function closeM(){$("#modal").classList.remove("on");stopCam();if(tab==="kasa")$("#bc")?.focus()}
@@ -2442,11 +2442,12 @@ async function ncPhoto(inp){
   catch(e){$("#ncTxt").textContent="";note("رەسىمنى ساقلىغىلى بولمىدى. قايتا سىناڭ.")}
 }
 function addC(e){e.preventDefault();const f=e.target;S.customers.push({id:uid(),name:f.n.value.trim(),phone:f.t.value.trim(),city:f.a.value.trim(),note:f.w.value.trim(),img:ncImg||"",photos:ncPhotos.map(id=>({id,date:today(),note:""}))});ncImg="";ncPhotos=[];go();toast("مۇشتەرى قوشۇلدى")}
-async function payC(id){
+function payR(rid){const r=S.receipts.find(x=>x.id===rid);if(!r||!r.cid)return;const open=rFam(rRoot(r)).filter(m=>rBal(m)>0.004);if(!open.length){$("#rmsg").textContent="بۇ چەكنىڭ قەرزى يوق.";return}closeM();payC(r.cid,open[0].id)}
+async function payC(id,preR){
   const O=openR(id),fields=[];
   const rItems=r=>{const t=S.sales.filter(x=>x.rid===r.id).map(x=>pname(x.pid)+(num(x.qty)!==1?" ×"+fmtN(x.qty):"")).join("، ");return t.length>70?t.slice(0,68)+"…":t};
-  if(O.length)fields.push({n:"r",l:"بۇ پۇل نېمە ئۈچۈن؟ (چەك تاللاڭ ياكى ئومۇمىي قەرز)",v:"",opts:[["","— تاللاڭ —"],["_g","ئومۇمىي قەرزدىن چۈشۈرۈش (ھېچقانداق چەككە باغلىماي)"],...O.map(r=>[r.id,rNo(r)+" · "+fD(r.date)+" · جەمى "+fmtN(r.total)+" · قالدۇق "+fmtN(rBal(r))+(rItems(r)?" · "+rItems(r):"")])]});
-  fields.push({n:"cu",l:"قايسى پۇل؟",v:"usd",opts:[["usd","$ دوللار"],["uzs","سوم"]]},{n:"a",l:"قانچە پۇل ئالدىڭىز؟",v:O.length===1?String(rBal(O[0])):"",num:1,req:1},{n:"rt",l:"كۇرس: 1 $ = ? سوم (پەقەت سوم ئۈچۈن)",v:getRate()?String(getRate()):"",num:1},{n:"pm",l:"قانداق؟",v:"n",opts:pmOpts()},{n:"d",l:"چېسلا",v:today(),type:"date",req:1},{n:"w",l:"ئىزاھات (چەكتە كۆرۈنىدۇ)",v:"",ta:1});
+  if(O.length)fields.push({n:"r",l:"بۇ پۇل نېمە ئۈچۈن؟ (چەك تاللاڭ ياكى ئومۇمىي قەرز)",v:O.some(r=>r.id===preR)?preR:"",opts:[["","— تاللاڭ —"],["_g","ئومۇمىي قەرزدىن چۈشۈرۈش (ھېچقانداق چەككە باغلىماي)"],...O.map(r=>[r.id,rNo(r)+" · "+fD(r.date)+" · جەمى "+fmtN(r.total)+" · قالدۇق "+fmtN(rBal(r))+(rItems(r)?" · "+rItems(r):"")])]});
+  fields.push({n:"cu",l:"قايسى پۇل؟",v:"usd",opts:[["usd","$ دوللار"],["uzs","سوم"]]},{n:"a",l:"قانچە پۇل ئالدىڭىز؟",v:O.some(r=>r.id===preR)?String(rBal(O.find(r=>r.id===preR))):O.length===1?String(rBal(O[0])):"",num:1,req:1},{n:"rt",l:"كۇرس: 1 $ = ? سوم (پەقەت سوم ئۈچۈن)",v:getRate()?String(getRate()):"",num:1},{n:"pm",l:"قانداق؟",v:"n",opts:pmOpts()},{n:"d",l:"چېسلا",v:today(),type:"date",req:1},{n:"w",l:"ئىزاھات (چەكتە كۆرۈنىدۇ)",v:"",ta:1});
   const _db=(cust().find(x=>x.c.id===id)||{debt:0}).debt,_adv=!O.length&&_db<=0.004;
   const f=await form((_adv?"ئالدىن پۇل ئېلىش — ":"پۇل ئېلىش — ")+cname(id),fields,"ساقلاش");if(!f||!num(f.a))return;
   if(_adv&&!await ask("بۇ مۇشتەرىنىڭ ئوچۇق قەرزى يوق.\nئالغان "+fmtN(num(f.a))+" پۇل «ئالدىن تۆلەش (ئاۋانس)» بولۇپ ساقلىنىدۇ ۋە كېيىن تاۋار بەرگەندە شۇنىڭدىن چۈشىدۇ.\nماقۇلمۇ؟","ھەئە، ساقلا"))return;
@@ -3983,7 +3984,7 @@ function authCheck(final){
 function lockOpen(mode){LK.on=true;LK.mode=mode;LK.uid="";LK.pin="";LK.err="";if(mode==="pick"&&USERS().length===1)LK.uid=USERS()[0].id;
   document.body.classList.add("locked");lockDraw()}
 function lockNow(){CUR=null;try{localStorage.removeItem(KEY+"-cu")}catch(e){}closeMenu();if(dlgRes)dlgClose(null);$("#modal").classList.remove("on");lockOpen("pick");render()}
-const APP_VER="6.59";
+const APP_VER="6.60";
 const verNum=v=>String(v).split(".").reduce((a,x)=>a*1000+(+x||0),0);
 /* iPhone كونا نەشرىنى ساقلاپ قالمىسۇن: يېڭى نەشىر بولسا ئۆزى يېڭىلىنىدۇ */
 function chkUpd(){
