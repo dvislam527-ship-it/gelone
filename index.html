@@ -1829,7 +1829,7 @@ function rFam(R){return [R,...S.receipts.filter(x=>x.par===R.id).sort((a,b)=>rDT
 function rChain(R){const ids=new Set(rFam(R).map(x=>x.id));
   const key=x=>rDT(x)+(x.ts?"T"+String(x.ts).padStart(15,"0"):"0"+String(num(x.no)).padStart(8,"0"));
   return [...S.payments.filter(p=>(p.alloc||[]).some(a=>ids.has(a.rid))),...rFam(R).slice(1)].map(x=>[x,key(x)]).sort((a,b)=>a[1]<b[1]?-1:a[1]>b[1]?1:0).map(x=>x[0])}
-const rNo=r=>{if(r&&r.par){const R=S.receipts.find(x=>x.id===r.par);if(R)return rNo(R)+"/"+(rChain(R).indexOf(r)+2)}return "S-"+String(num(r.no)).padStart(4,"0")};
+const rNo=r=>{if(r&&r.par){const R=S.receipts.find(x=>x.id===r.par);if(R)return rNo(R)+"/"+(rChain(R).indexOf(r)+2)}return (num(r.no)>100?"Y-":"S-")+String(num(r.no)).padStart(4,"0")}; /* 22.12 sayımından sonraki fişler (no>100) Y- ile başlar */
 const famBal=R=>r2(rFam(R).reduce((a,m)=>a+rBal(m),0));
 const sgOK=R=>!!(R&&R.sign&&R.sign.img&&(num(R.sign.n)||1)>=rFam(R).length);
 function joinOpts(cid){const m={};openR(cid).forEach(r=>{const R=rRoot(r);m[R.id]=R});return Object.values(m).sort((a,b)=>rDT(b).localeCompare(rDT(a)))}
@@ -3984,7 +3984,7 @@ function authCheck(final){
 function lockOpen(mode){LK.on=true;LK.mode=mode;LK.uid="";LK.pin="";LK.err="";if(mode==="pick"&&USERS().length===1)LK.uid=USERS()[0].id;
   document.body.classList.add("locked");lockDraw()}
 function lockNow(){CUR=null;try{localStorage.removeItem(KEY+"-cu")}catch(e){}closeMenu();if(dlgRes)dlgClose(null);$("#modal").classList.remove("on");lockOpen("pick");render()}
-const APP_VER="6.60";
+const APP_VER="6.61";
 const verNum=v=>String(v).split(".").reduce((a,x)=>a*1000+(+x||0),0);
 /* iPhone كونا نەشرىنى ساقلاپ قالمىسۇن: يېڭى نەشىر بولسا ئۆزى يېڭىلىنىدۇ */
 function chkUpd(){
