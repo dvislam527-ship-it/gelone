@@ -992,7 +992,7 @@ function calc(){
     const bq=S.buys.filter(x=>x.pid===p.id).reduce((a,x)=>a+x.qty,0);
     const s=S.sales.filter(x=>x.pid===p.id);
     const sq=s.reduce((a,x)=>a+x.qty,0),sr=s.reduce((a,x)=>a+x.qty*x.price,0);
-    const stock=num(p.open)+bq-sq;
+    const stock=num(p.open)+bq-s.filter(x=>!x.pre).reduce((a,x)=>a+x.qty,0); /* pre = 22.12 sayımından ÖNCE satılmış eski fiş: sayım zaten bunu içeriyor, stoku ikinci kez düşürmez */
     return {p,stock,bq,sq,avg:avg[p.id],sr,profit:sr-s.reduce((a,x)=>a+x.qty*lc(x,avg),0),value:stock*avg[p.id]};
   });
 }
@@ -1373,6 +1373,8 @@ function kasa(){
     <div class="total"><span>جەمئىي</span><b>${fmt(tot)}</b></div>
     <button type="button" class="btn g" style="width:100%;margin-bottom:10px" onclick="document.getElementById('kasatop').scrollIntoView({behavior:'smooth',block:'start'})">↑ تاۋار قوشۇش ياكى ئۆزگەرتىش</button>
     <form class="f" id="payf" onsubmit="event.preventDefault();checkout()" style="grid-template-columns:1fr 1fr">
+      <div class="pmseg" style="grid-column:1/-1" role="group" aria-label="S / Y"><button type="button" class="${!cartOld?"on":""}" onclick="cartOld=false;render()">Y · يېڭى (ئامبار ئازىيىدۇ)</button><button type="button" class="${cartOld?"on":""}" onclick="cartOld=true;render()">S · كونا ھېساب (ئامبارغا تەسىر يوق)</button></div>
+      ${cartOld?`<label style="grid-column:1/-1">ساتقان چىسلا (${fD(COUNT_D)} دىن بۇرۇن)<input type="date" max="${COUNT_D}" value="${esc(cartOldDate)}" onchange="cartOldDate=this.value;render()"></label><div class="foot low" style="grid-column:1/-1">كونا ھېساب: سانىلىپ بولغان ئامبار قالدۇقىغا تەسىر قىلمايدۇ، پەقەت كونا ھېساب/نېسىگە يېزىلىدۇ.</div>`:""}
       <div style="grid-column:1/-1"><span class="foot" style="margin:0 0 4px">ئالغان پۇل</span>
       <div class="row" style="gap:8px;align-items:flex-end"><label style="flex:1;margin:0">$ دوللار ئالدىم<input inputmode="decimal" value="${esc(cartPaid)}" placeholder="0" onchange="cartPaid=this.value;render()"></label><label style="flex:1;margin:0">سوم ئالدىم<input inputmode="decimal" dir="ltr" value="${esc(cartPaidSom)}" placeholder="0" onchange="cartPaidSom=this.value;render()"></label></div>
       ${cpHasSom()?`<label style="margin-top:8px">كۇرس: 1 $ = ? سوم<input inputmode="decimal" value="${esc(cartRate||(getRate()?String(getRate()):""))}" placeholder="مەسىلەن 12850" onchange="cartRate=this.value;render()"></label>${!cRate()?`<div class="foot low">سوم ئۈچۈن كۇرسنى يېزىڭ.</div>`:`<div class="hint" dir="ltr" style="margin-top:6px;text-align:left">$${fmtN(num(cartPaid))} + ${somF(cartPaidSom)} (÷${fmtN(cRate())}) = <b>${fmt(cpUSD())}</b></div>`}`:""}
@@ -1391,7 +1393,7 @@ function kasa(){
   ${cart.length?`<div class="paybar"><div><small>${cart.length} خىل · ${fmtN(cart.reduce((a,x)=>a+x.qty,0))} دانە</small><b>${fmt(tot)}</b></div><button class="btn" onclick="document.getElementById('payf').scrollIntoView({behavior:'smooth',block:'center'})">ھېسابلاش ↓</button></div>`:""}`;
 }
 /* سېتىشنىڭ بىرىنچى قەدىمى: كىمگە ساتىمىز؟ */
-let cartChosen=false,cq="",cartCur="",cartRate="",cartPaidSom="";
+let cartChosen=false,cq="",cartCur="",cartRate="",cartPaidSom="",cartOld=false,cartOldDate="";const COUNT_D="2026-12-22";
 const cRate=()=>num(cartRate)||getRate();
 const cpUSD=()=>r2(num(cartPaid)+(cRate()?num(cartPaidSom)/cRate():0));const cpHasSom=()=>cartPaidSom!==""&&num(cartPaidSom)>0;
 function custPick(){
@@ -1575,17 +1577,22 @@ async function checkout(){
    if(tot<cost-0.004||below.length){const lossT=r2(Math.max(0,cost-tot));
      if(!CAN("cost")){if(!await ask("⚠ بۇ باھا بەك تۆۋەن — بۇ سېتىش زىيانلىق بولىدۇ.\nخوجايىندىن سوراپ ئاندىن سېتىڭ.\nيەنىلا ساتامسىز؟","ساتىمەن"))return}
      else if(!await ask("⚠ بۇ سېتىش زىيانلىق بولىدۇ:\n"+below.map(x=>pname(x.pid)+": ئېلىش "+fmtN(r2(av[x.pid]||0))+" → سېتىش "+fmtN(x.price)).join("\n")+(below.length?"\n":"")+"ئومۇمىي تەننەرخ "+fmtN(cost)+" · سېتىش "+fmtN(tot)+(lossT?" · زىيان "+fmtN(lossT):"")+"\nيەنىلا ساتامسىز؟","ساتىمەن"))return}}
+  if(cartOld&&(!cartOldDate||cartOldDate>COUNT_D)){await note("S فىش ئۈچۈن ساتقان چىسلانى تاللاڭ ("+fD(COUNT_D)+" ياكى ئۇنىڭدىن بۇرۇن).");return}
   const st={};calc().forEach(x=>st[x.p.id]=x.stock);
-  const over=cart.filter(x=>x.qty>st[x.pid]);
+  const over=cartOld?[]:cart.filter(x=>x.qty>st[x.pid]);
   if(over.length&&!await ask("ئامباردا يېتەرلىك بولمىغان تاۋارلار بار:\n"+over.map(x=>pname(x.pid)+" (قالدۇق "+fmtN(st[x.pid])+")").join("\n")+"\nيەنىلا سېتىلسۇنمۇ؟"))return;
+  if(cartOld)cartJoin="new";
   if(cartCid&&cartJoin===null){const o=joinOpts(cartCid);
     if(o.length){const v=await dlgOpen(`<h3>بۇ مۇشتەرىنىڭ كونا نېسى چېكى بار</h3><p class="dmsg">بۇ سېتىش قايسى چەككە يېزىلسۇن؟</p><div class="jseg" style="margin:8px 0">${o.map(R=>`<button type="button" onclick="dlgClose('${R.id}')"><b dir="ltr">${rNo(R)}</b> غا قوشۇش<small>نېسى ${fmt(famBal(R))} · ${fD(R.date)}</small></button>`).join("")}<button type="button" onclick="dlgClose('new')">＋ يېڭى چەك ئېچىش</button></div><div class="row dbtn"><button class="btn g" onclick="dlgClose(null)">بىكار قىلىش</button></div>`);
       if(!v)return;cartJoin=v}}
   const jr=joinTarget();
-  if(!jr)S.seq=Math.max(num(S.seq),...S.receipts.filter(x=>!x.o2).map(x=>num(x.no)),0)+1;
-  const r={id:uid(),no:jr?0:S.seq,date:today(),time:nowT(),cid:cartCid,disc,total:tot,paid:r2(paid),paidU:r2(pU),paidS:r2(pS),rate:(pS?rate:0),change,pm:cartPm,by:WHO()};if(jr){r.par=jr.id;r.ts=Date.now()}{const nt=String(cartNote||"").trim();if(nt){if(jr){const rt=rRoot(jr);rt.note=(rt.note?rt.note+" · ":"")+nt}else r.note=nt}}
+  let newNo=0;
+  if(!jr){if(cartOld)newNo=Math.max(100,...S.receipts.filter(x=>!x.o2&&(x.pre||num(x.no)<=100)).map(x=>num(x.no)))+1;
+    else{S.seq=Math.max(num(S.seq),...S.receipts.filter(x=>!x.o2&&!x.pre).map(x=>num(x.no)),0)+1;newNo=S.seq}}
+  const r={id:uid(),no:jr?0:newNo,date:cartOld?cartOldDate:today(),time:cartOld?"":nowT(),cid:cartCid,disc,total:tot,paid:r2(paid),paidU:r2(pU),paidS:r2(pS),rate:(pS?rate:0),change,pm:cartPm,by:WHO()};if(cartOld)r.pre=1;if(jr){r.par=jr.id;r.ts=Date.now()}{const nt=String(cartNote||"").trim();if(nt){if(jr){const rt=rRoot(jr);rt.note=(rt.note?rt.note+" · ":"")+nt}else r.note=nt}}
   S.receipts.push(r);
-  {const av=avgMap();cart.forEach(x=>S.sales.push({id:uid(),pid:x.pid,qty:x.qty,price:x.price,cost:r2(av[x.pid]||0),date:r.date,cid:cartCid,rid:r.id,who:""}))}
+  {const av=avgMap();cart.forEach(x=>S.sales.push({id:uid(),pid:x.pid,qty:x.qty,price:x.price,cost:r2(av[x.pid]||0),date:r.date,cid:cartCid,rid:r.id,who:"",...(cartOld?{pre:1}:{})}))}
+  if(cartOld)cartOldDate=r.date;cartOld=false;
   cart=[];cartDisc="";cartNote="";cartPaid="";cartPaidSom="";cartCid="";cartPm="n";cartChosen=false;cartCur="";cartRate="";cartJoin=null;
   go();showR(r.id,1);
 }
@@ -1829,7 +1836,7 @@ function rFam(R){return [R,...S.receipts.filter(x=>x.par===R.id).sort((a,b)=>rDT
 function rChain(R){const ids=new Set(rFam(R).map(x=>x.id));
   const key=x=>rDT(x)+(x.ts?"T"+String(x.ts).padStart(15,"0"):"0"+String(num(x.no)).padStart(8,"0"));
   return [...S.payments.filter(p=>(p.alloc||[]).some(a=>ids.has(a.rid))),...rFam(R).slice(1)].map(x=>[x,key(x)]).sort((a,b)=>a[1]<b[1]?-1:a[1]>b[1]?1:0).map(x=>x[0])}
-const rNo=r=>{if(r&&r.par){const R=S.receipts.find(x=>x.id===r.par);if(R)return rNo(R)+"/"+(rChain(R).indexOf(r)+2)}return (num(r.no)>100?"Y-":"S-")+String(num(r.no)).padStart(4,"0")}; /* 22.12 sayımından sonraki fişler (no>100) Y- ile başlar */
+const rNo=r=>{if(r&&r.par){const R=S.receipts.find(x=>x.id===r.par);if(R)return rNo(R)+"/"+(rChain(R).indexOf(r)+2)}return ((r.pre||num(r.no)<=100)?"S-":"Y-")+String(num(r.no)).padStart(4,"0")}; /* 22.12 sayımından sonraki fişler (no>100) Y- ile başlar */
 const famBal=R=>r2(rFam(R).reduce((a,m)=>a+rBal(m),0));
 const sgOK=R=>!!(R&&R.sign&&R.sign.img&&(num(R.sign.n)||1)>=rFam(R).length);
 function joinOpts(cid){const m={};openR(cid).forEach(r=>{const R=rRoot(r);m[R.id]=R});return Object.values(m).sort((a,b)=>rDT(b).localeCompare(rDT(a)))}
@@ -2680,7 +2687,7 @@ async function retR(rid){
   let cd=cash?0:(cust().find(x=>x.c.id===r.cid)||{debt:0}).debt,tAll=0,cAll=0;
   fam.forEach(m=>{const R_=rows.filter(x=>x.a.m===m);if(!R_.length)return;
     const tot=r2(R_.reduce((s_,x)=>s_+x.q*x.price,0)),owed=cash?0:Math.max(0,Math.min(rBal(m),cd)),cashPart=cash?tot:r2(Math.max(0,tot-owed));cd=r2(cd-(tot-cashPart));tAll+=tot;cAll+=cashPart;
-    R_.forEach(x=>S.sales.push({id:uid(),pid:x.a.pid,qty:-x.q,price:x.price,...(x.a.cost!=null?{cost:x.a.cost}:{}),date:today(),cid:r.cid,rid:"",ret:m.id,who:"",paid:-r2(x.q*x.price*(tot?cashPart/tot:0))}))});
+    R_.forEach(x=>S.sales.push({id:uid(),pid:x.a.pid,qty:-x.q,price:x.price,...(x.a.cost!=null?{cost:x.a.cost}:{}),date:today(),cid:r.cid,rid:"",ret:m.id,who:"",...(m.pre?{pre:1}:{}),paid:-r2(x.q*x.price*(tot?cashPart/tot:0))}))});
   tAll=r2(tAll);cAll=r2(cAll);const debtPart=r2(tAll-cAll);
   go();showR(r.id);note(cash?"مۇشتەرىگە قايتۇرىدىغان پۇل: "+fmtN(tAll)+" "+S.cur:"نېسىدىن چىقىرىلدى: "+fmtN(debtPart)+" "+S.cur+(cAll>0?"\nمۇشتەرىگە نەق قايتۇرىدىغان پۇل: "+fmtN(cAll)+" "+S.cur:""));
 }
@@ -3984,7 +3991,7 @@ function authCheck(final){
 function lockOpen(mode){LK.on=true;LK.mode=mode;LK.uid="";LK.pin="";LK.err="";if(mode==="pick"&&USERS().length===1)LK.uid=USERS()[0].id;
   document.body.classList.add("locked");lockDraw()}
 function lockNow(){CUR=null;try{localStorage.removeItem(KEY+"-cu")}catch(e){}closeMenu();if(dlgRes)dlgClose(null);$("#modal").classList.remove("on");lockOpen("pick");render()}
-const APP_VER="6.61";
+const APP_VER="6.62";
 const verNum=v=>String(v).split(".").reduce((a,x)=>a*1000+(+x||0),0);
 /* iPhone كونا نەشرىنى ساقلاپ قالمىسۇن: يېڭى نەشىر بولسا ئۆزى يېڭىلىنىدۇ */
 function chkUpd(){
