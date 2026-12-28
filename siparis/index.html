@@ -15,7 +15,15 @@ body{margin:0;background:var(--bg);color:var(--fg);font:500 15px/1.4 Manrope,sys
 .logo{font-weight:800;font-size:30px;letter-spacing:.14em}
 .logo i{font-style:normal;background:linear-gradient(90deg,var(--flame),var(--flame2));-webkit-background-clip:text;background-clip:text;color:transparent}
 .hc{display:inline-flex;vertical-align:middle;margin-left:12px;width:44px;height:44px;border-radius:50%;background:#ef233c;color:#fff;align-items:center;justify-content:center;box-shadow:0 6px 16px #ef233c88}.hc .cart{width:24px;height:24px}
-.hi{margin-top:14px;font-size:20px;font-weight:700;text-wrap:balance}
+.hero::before{content:"";position:absolute;right:-46px;top:-46px;width:190px;height:190px;border-radius:50%;background:radial-gradient(circle,#ffa24a66,#ff6a2b22 55%,transparent 70%)}
+.hero::after{content:"";position:absolute;left:18px;right:18px;bottom:0;height:3px;border-radius:3px;background:linear-gradient(90deg,var(--flame),var(--flame2),var(--ice))}
+.hero>*{position:relative;z-index:1}
+.flame{position:absolute!important;right:20px;top:calc(18px + env(safe-area-inset-top,0px));width:46px;height:56px;filter:drop-shadow(0 6px 14px #ff6a2b99)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.tags span{font-size:12px;font-weight:700;padding:5px 10px;border-radius:99px;background:#ffffff1c;border:1px solid #ffffff26;backdrop-filter:blur(4px)}
+.hi{font-size:24px!important;letter-spacing:-.01em;line-height:1.15}
+.hero{padding-bottom:30px!important}
+.hi{margin-top:16px;font-size:20px;font-weight:700;text-wrap:balance}
 .sub{margin-top:4px;color:#b9c8dd;font-size:14px}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:14px 18px 4px;scrollbar-width:none;position:sticky;top:0;z-index:3;background:linear-gradient(var(--bg) 70%,transparent)}
 .chips::-webkit-scrollbar{display:none}
@@ -67,7 +75,7 @@ textarea{width:100%;min-height:68px;border:1px solid var(--line);border-radius:1
 .demo{margin:12px 14px 0;padding:10px 14px;border-radius:14px;background:#fff4ec;color:#a4501b;font-size:13px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
-<div class="hero"><div class="logo">GELO<i>N</i>E<span class="hc"><svg class="cart" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.6"/><circle cx="18" cy="20" r="1.6"/><path d="M2 3h3l2.6 12.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.2L21 8H6"/></svg></span></div><div class="hi" id="hi">Buyurtma berish</div><div class="sub">Kotyol, tok par va boylerlar. Tanlang, yuboring, biz tasdiqlaymiz.</div></div>
+<div class="hero"><svg class="flame" viewBox="0 0 46 56" aria-hidden="true"><defs><linearGradient id="fg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff3d2e"/><stop offset=".55" stop-color="#ff7a2b"/><stop offset="1" stop-color="#ffd166"/></linearGradient></defs><path d="M23 2c3 9 15 15 15 31a15 15 0 0 1-30 0c0-8 4-12 7-16 1 5 3 7 5 8-1-9 0-16 3-23z" fill="url(#fg)"/><path d="M23 31c5 5 8 8 8 13a8 8 0 0 1-16 0c0-4 3-6 5-9 1 2 2 3 3 4z" fill="#fff3" /></svg><div class="logo">GELO<i>N</i>E<span class="hc"><svg class="cart" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.6"/><circle cx="18" cy="20" r="1.6"/><path d="M2 3h3l2.6 12.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.2L21 8H6"/></svg></span></div><div class="hi" id="hi">Buyurtma berish</div><div class="sub">Kotyol, tok par va boylerlar. Tanlang, yuboring, biz tasdiqlaymiz.</div><div class="tags"><span>🔥 Gaz</span><span>⚡ Elektr</span><span>Tok par</span><span>Boyler</span></div></div>
 <div class="chips" id="chips"></div>
 <div id="demo" class="demo" hidden>Namuna ko'rinish: narxlar umumiy ro'yxatdan. Telegram ichida har mijoz o'z narxini ko'radi.</div>
 <main id="list"></main>
