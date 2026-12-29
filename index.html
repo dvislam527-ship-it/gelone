@@ -3111,7 +3111,12 @@ function sipOpen(id){const o=sipO(id);if(!o)return;
    <input type="number" inputmode="decimal" id="sq${i}" value="${num(l.qty)}" min="0" step="1" style="width:100%"><input type="number" inputmode="decimal" id="sp${i}" value="${num(l.price)>0?num(l.price):""}" placeholder="$" step="any" style="width:100%"><button class="btn g" onclick="document.getElementById('sq${i}').value=0">✕</button></div>`).join("");
   dlgOpen(`<h3 dir="auto">${esc(o.cname||"")}</h3><div style="font-size:11px;opacity:.7;display:grid;grid-template-columns:1fr 64px 84px 34px;gap:6px" dir="ltr"><span>Mahsulot</span><span>Soni</span><span>Narxi $</span><span></span></div>${rows}
    ${o.note?`<div class="fn" dir="auto">${esc(o.note)}</div>`:""}
-   <div class="row dbtn" style="flex-wrap:wrap"><button class="btn" onclick="sipDecide('${id}',1)">✅ ماقۇللاش</button><button class="btn g" onclick="sipSave('${id}')">ساقلاش</button><button class="btn danger" onclick="sipDecide('${id}',0)">❌ رەت</button><button class="btn g" onclick="dlgClose(false)">يېپىش</button></div>`)}
+   <div class="row dbtn" style="flex-wrap:wrap"><button class="btn" onclick="sipDecide('${id}',1)">✅ ماقۇللاش</button><button class="btn g" onclick="sipAdd('${id}')">＋ تاۋار قوشۇش</button><button class="btn g" onclick="sipSave('${id}')">ساقلاش</button><button class="btn danger" onclick="sipDecide('${id}',0)">❌ رەت</button><button class="btn g" onclick="dlgClose(false)">يېپىش</button></div>`)}
+
+function sipAdd(id){const o=sipO(id);o.lines=sipRead(id);
+  const L=calc().filter(x=>!x.p.arch).sort((a,b)=>String(a.p.name).localeCompare(String(b.p.name)));
+  dlgOpen(`<h3>تاۋار تاللاڭ</h3><div style="max-height:55vh;overflow:auto" dir="ltr">${L.map(x=>`<button class="btn g" style="display:flex;justify-content:space-between;width:100%;margin:4px 0;gap:8px" onclick="sipPick('${id}','${x.p.id}')"><span style="text-align:left">${esc(x.p.name)}</span><span>${x.stock>0?"📦 "+fmtN(x.stock):"⚠ 0"} · ${fmtN(num(x.p.price))}</span></button>`).join("")}</div><div class="row dbtn"><button class="btn g" onclick="sipOpen('${id}')">قايتىش</button></div>`)}
+function sipPick(id,pid){const o=sipO(id),p=P(pid);if(!p)return;const e=o.lines.find(l=>l.pid===pid);if(e)e.qty=num(e.qty)+1;else o.lines.push({name:p.name,pid,qty:1,price:num(p.price)||null});sipOpen(id)}
 function sipRead(id){const o=sipO(id);return (o.lines||[]).map((l,i)=>({...l,qty:num($("#sq"+i).value),price:num($("#sp"+i).value)||null})).filter(l=>l.qty>0)}
 async function sipSave(id){const o=sipO(id),L=sipRead(id);try{await sipPatch(id,{lines:L,total:sipTot({lines:L})});o.lines=L;o.total=sipTot(o);dlgClose(false);render()}catch(e){await note("ساقلانمىدى")}}
 async function sipDecide(id,yes){const o=sipO(id),L=sipRead(id);
@@ -4041,7 +4046,7 @@ function authCheck(final){
 function lockOpen(mode){LK.on=true;LK.mode=mode;LK.uid="";LK.pin="";LK.err="";if(mode==="pick"&&USERS().length===1)LK.uid=USERS()[0].id;
   document.body.classList.add("locked");lockDraw()}
 function lockNow(){CUR=null;try{localStorage.removeItem(KEY+"-cu")}catch(e){}closeMenu();if(dlgRes)dlgClose(null);$("#modal").classList.remove("on");lockOpen("pick");render()}
-const APP_VER="6.63";
+const APP_VER="6.64";
 const verNum=v=>String(v).split(".").reduce((a,x)=>a*1000+(+x||0),0);
 /* iPhone كونا نەشرىنى ساقلاپ قالمىسۇن: يېڭى نەشىر بولسا ئۆزى يېڭىلىنىدۇ */
 function chkUpd(){
