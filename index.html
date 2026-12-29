@@ -3133,7 +3133,8 @@ async function sipDecide(id,yes){const o=sipO(id),L=sipRead(id);
     L.forEach(l=>S.sales.push({id:uid(),pid:l.pid,qty:l.qty,price:l.price,cost:r2(av[l.pid]||0),date:r.date,cid:o.cid,rid:r.id,who:""}));
     go();
     try{await sipPatch(id,{lines:L,total:tot,rid:r.id,rno:rNo(r)});
-      const x=await fetch(SIPF(),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"decide",id,status:"approved",rno:rNo(r),lines:L})});
+      let photo="";try{const ib=await imgBuild("r",r.id,r);photo=ib.cv.toDataURL("image/jpeg",.92).split(",")[1]}catch(e){}
+      const x=await fetch(SIPF(),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"decide",id,status:"approved",rno:rNo(r),lines:L,photo})});
       if(!x.ok)throw 0;o.status="onaylandi";o.rno=rNo(r);o.lines=L}catch(e){await note("چەك ئېچىلدى، لېكىن مۇشتەرىگە خەۋەر بېرىلمىدى. «بۇرۇنقىلار» دىن قايتا سىناڭ.")}
     dlgClose(false);SIP=null;render();return}
   if(!await ask("بۇيرۇتما رەت قىلىنسۇنمۇ؟ مۇشتەرىگە «بولمىدى» دەپ خەۋەر بېرىلىدۇ.","رەت قىل",true))return;
@@ -4046,7 +4047,7 @@ function authCheck(final){
 function lockOpen(mode){LK.on=true;LK.mode=mode;LK.uid="";LK.pin="";LK.err="";if(mode==="pick"&&USERS().length===1)LK.uid=USERS()[0].id;
   document.body.classList.add("locked");lockDraw()}
 function lockNow(){CUR=null;try{localStorage.removeItem(KEY+"-cu")}catch(e){}closeMenu();if(dlgRes)dlgClose(null);$("#modal").classList.remove("on");lockOpen("pick");render()}
-const APP_VER="6.64";
+const APP_VER="6.65";
 const verNum=v=>String(v).split(".").reduce((a,x)=>a*1000+(+x||0),0);
 /* iPhone كونا نەشرىنى ساقلاپ قالمىسۇن: يېڭى نەشىر بولسا ئۆزى يېڭىلىنىدۇ */
 function chkUpd(){
