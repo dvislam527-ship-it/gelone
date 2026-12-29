@@ -2467,7 +2467,7 @@ async function payC(id,preR){
   if(pick){const b=rBal(pick),a=r2(Math.min(b,amt));
     if(amt>b+0.004&&!await ask(rNo(pick)+" نىڭ قالدۇقى "+fmtN(b)+". سىز "+fmtN(amt)+" ئالدىڭىز.\nئارتۇق "+fmtN(r2(amt-b))+" ئومۇمىي قەرزدىن چۈشىدۇ (باشقا چەككە باغلانمايدۇ).\nماقۇلمۇ؟","ھەئە، ساقلا"))return;
     if(a>0)alloc.push({rid:pick.id,a,left:r2(b-a)})}
-  S.payments.push({id:pid_,no:nextP(),before,after:r2(before-amt),alloc,cid:id,by:WHO(),amount:amt,date:okDate(f.d),time:nowT(),ts:Date.now(),pm:f.pm||"n",...(String(f.w||"").trim()?{note:String(f.w).trim()}:{}),...(fx?{fx}:{})});go();showP(pid_,1)}
+  S.payments.push({id:pid_,no:nextP(),before,after:r2(before-amt),alloc,cid:id,by:WHO(),amount:amt,date:okDate(f.d),time:nowT(),ts:Date.now(),pm:f.pm||"n",...(String(f.w||"").trim()?{note:String(f.w).trim()}:{}),...(fx?{fx}:{})});go();showP(pid_,1);tgPay(pid_)}
 /* خاتىرىنىڭ چېسلاسىنى تۈزىتىش (سېتىش چېكى، پۇل تاپشۇرۇش، قايتۇرۇش) */
 const okDate=d=>/^\d{4}-\d{2}-\d{2}$/.test(d||"")?d:today();
 /* بىر نېسى چېكى زەنجىرىدە كۆپ سېتىش/پۇل بولسا، قايسىسىنىڭ چېسلاسىنى تۈزىتىشنى تاللىتىدۇ */
@@ -3143,6 +3143,15 @@ async function sipDecide(id,yes){const o=sipO(id),L=sipRead(id);
   if(!await ask("بۇيرۇتما رەت قىلىنسۇنمۇ؟ مۇشتەرىگە «بولمىدى» دەپ خەۋەر بېرىلىدۇ.","رەت قىل",true))return;
   try{const x=await fetch(SIPF(),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"decide",id,status:"rejected"})});if(!x.ok)throw 0}catch(e){await note("خەۋەر بېرىلمىدى");return}
   dlgClose(false);SIP=null;render()}
+
+/* پۇل تاپشۇرۇۋالغاندا خېرىدارغا Telegram (bot) ئارقىلىق چەك ئاپتوماتىك ئەۋەتىلىدۇ */
+async function tgPay(pid){
+  try{const p=S.payments.find(x=>x.id===pid);if(!p||!p.cid||P2)return;
+    await new Promise(r=>setTimeout(r,1500));
+    const ib=await imgBuild("p",pid,p),photo=ib.cv.toDataURL("image/jpeg",.92).split(",")[1];
+    const x=await fetch(SIPF(),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"notify",cid:p.cid,pid,no:payNo(p),photo})});
+    const j=await x.json().catch(()=>({}));
+    toast(j.delivered?"✓ Telegram غا ئەۋەتىلدى":"Telegram غا ئەۋەتىلمىدى (مۇشتەرى botنى ئاچمىغان بولۇشى مۇمكىن)")}catch(e){}}
 function notePage(){
   const P=pendList().sort((a,b)=>(b.date+(b.time||"")).localeCompare(a.date+(a.time||"")));
   const tot=r2(P.reduce((a,h)=>a+num(h.amount),0));
@@ -4050,7 +4059,7 @@ function authCheck(final){
 function lockOpen(mode){LK.on=true;LK.mode=mode;LK.uid="";LK.pin="";LK.err="";if(mode==="pick"&&USERS().length===1)LK.uid=USERS()[0].id;
   document.body.classList.add("locked");lockDraw()}
 function lockNow(){CUR=null;try{localStorage.removeItem(KEY+"-cu")}catch(e){}closeMenu();if(dlgRes)dlgClose(null);$("#modal").classList.remove("on");lockOpen("pick");render()}
-const APP_VER="6.66";
+const APP_VER="6.67";
 const verNum=v=>String(v).split(".").reduce((a,x)=>a*1000+(+x||0),0);
 /* iPhone كونا نەشرىنى ساقلاپ قالمىسۇن: يېڭى نەشىر بولسا ئۆزى يېڭىلىنىدۇ */
 function chkUpd(){
