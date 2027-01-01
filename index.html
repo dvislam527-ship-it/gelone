@@ -3149,11 +3149,11 @@ function pendBanner(){const P=pendList();if(!P.length)return "";const tot=r2(P.r
 /* ---------- Telegram buyurtmalar (onay kutayanlar) ---------- */
 const SIPF=()=>SB_URL+"/functions/v1/siparis-bot",SIPH=()=>({apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json"});
 let SIP=null,SIPERR="",SIPSHOW=false;
-async function sipLoad(){try{const r=await fetch(SB_URL+"/rest/v1/siparis_bekleyen?select=*&order=created_at.desc&limit=100",{headers:SIPH()});if(!r.ok)throw new Error(r.status);SIP=await r.json();SIP.forEach(o=>o._l=JSON.stringify(o.lines));SIPERR=""}catch(e){SIPERR="ئۇلىنىش يوق ("+e.message+")"}if(tab==="siparis")render()}
+async function sipLoad(){try{const r=await fetch(SB_URL+"/rest/v1/siparis_bekleyen?select=*&order=created_at.desc&limit=100",{headers:SIPH()});if(!r.ok)throw new Error(r.status);SIP=await r.json();SIP.forEach(o=>o._l=JSON.stringify([o.lines,o.pay||null]));SIPERR=""}catch(e){SIPERR="ئۇلىنىش يوق ("+e.message+")"}if(tab==="siparis")render()}
 async function sipPatch(id,o){const r=await fetch(SB_URL+"/rest/v1/siparis_bekleyen?id=eq."+id,{method:"PATCH",headers:{...SIPH(),Prefer:"return=minimal"},body:JSON.stringify(o)});if(!r.ok)throw new Error(r.status)}
 /* خىزمەتچى bot تا تۈزەتكەن ياكى ئۆچۈرگەن بولسا، كونا نۇسخا تەستىقلانمىسۇن */
 async function sipFresh(o){let x;try{const r=await fetch(SB_URL+"/rest/v1/siparis_bekleyen?select=*&id=eq."+o.id,{headers:SIPH(),cache:"no-store"});if(!r.ok)throw 0;x=(await r.json())[0]}catch(e){await note("ئۇلىنىش يوق. قايتا سىناڭ.");return false}
-  if(x&&x.status==="bekliyor"&&JSON.stringify(x.lines)===o._l)return true;
+  if(x&&x.status==="bekliyor"&&JSON.stringify([x.lines,x.pay||null])===o._l)return true;
   await note("بۇ خاتىرە ئۆزگەرگەن ياكى ئۆچۈرۈلگەن. يېڭىسىنى كۆرۈپ قايتا تەستىقلاڭ.");dlgClose(false);SIP=null;render();return false}
 let SIPPAY="";
 const sipIsPay=o=>!!(o&&Array.isArray(o.lines)&&o.lines[0]&&o.lines[0].kind==="pay");
@@ -3162,6 +3162,10 @@ async function sipPayOk(id){const o=sipO(id);if(!o||!sipIsPay(o))return;if(!S.cu
   if(S.payments.length>n){try{await sipPatch(id,{status:"onaylandi",decided_at:new Date().toISOString()});o.status="onaylandi"}catch(e){}SIP=null;render()}}
 const sipO=id=>(SIP||[]).find(x=>x.id===id);
 const sipTot=o=>r2((o.lines||[]).reduce((a,l)=>a+(num(l.price)>0?num(l.price)*num(l.qty):0),0));
+/* نەق پۇلمۇ ياكى نېسىمۇ: {t:"cash",cur,amt} | {t:"credit"} */
+const sipCash=p=>!!(p&&p.t==="cash"&&num(p.amt)>0);
+const sipPayT=p=>sipCash(p)?"💵 نەق: "+(p.cur==="uzs"?fmtN(num(p.amt))+" سوم":fmtN(num(p.amt))+" $"):p?"📒 نېسى":"";
+function sipPayRead(){const t=$("#spt");if(!t)return null;const v=t.value;return v==="credit"?{t:"credit"}:{t:"cash",cur:v,amt:num($("#spa").value)}}
 function siparisPage(){
   if(SIP===null&&!SIPERR)sipLoad();
   const pend=(SIP||[]).filter(o=>o.status==="bekliyor"),done=(SIP||[]).filter(o=>o.status!=="bekliyor");
@@ -3173,7 +3177,7 @@ function siparisPage(){
     return `<div class="card" style="margin:8px 0;padding:12px"><div style="display:flex;justify-content:space-between;gap:8px"><b dir="auto">${esc(o.cname||"")}</b><span style="font-size:12px;opacity:.7">${t}</span></div>
     <div style="margin:6px 0;font-size:13px" dir="ltr">${(o.lines||[]).map(l=>`${esc(l.name)} ×${fmtN(l.qty)}${num(l.price)>0?" @"+fmtN(l.price):" — ?"}`).join("<br>")}</div>
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>${fmt(sipTot(o))}</b>${miss?`<span style="color:#c9382e;font-size:12px">باھاسى يوق: ${miss}</span>`:""}
-    ${o.status==="bekliyor"?`<button class="btn" onclick="sipOpen('${o.id}')">ئېچىش</button>`:`<span style="font-size:12px">${o.status==="onaylandi"?"✅ "+esc(o.rno||""):"❌"} <button class="btn g" onclick="sipDel('${o.id}')">ئۆچۈرۈش</button></span>`}</div>${o.note?`<div class="fn" dir="auto">${esc(o.note)}</div>`:""}</div>`};
+    ${o.status==="bekliyor"?`<button class="btn" onclick="sipOpen('${o.id}')">ئېچىش</button>`:`<span style="font-size:12px">${o.status==="onaylandi"?"✅ "+esc(o.rno||""):"❌"} <button class="btn g" onclick="sipDel('${o.id}')">ئۆچۈرۈش</button></span>`}</div>${o.pay?`<div style="margin-top:6px;font-weight:700">${sipPayT(o.pay)}</div>`:""}${o.note?`<div class="fn" dir="auto">${esc(o.note)}</div>`:""}</div>`};
   return `<div style="display:flex;gap:8px;margin-bottom:8px"><button class="btn g" onclick="SIP=null;SIPERR='';render()">يېڭىلاش</button></div>
   ${SIPERR?`<div class="card" style="padding:12px;color:#c9382e">${esc(SIPERR)}</div>`:""}
   ${SIP===null&&!SIPERR?`<div class="card" style="padding:12px">يۈكلىنىۋاتىدۇ…</div>`:""}
@@ -3185,35 +3189,47 @@ function sipOpen(id){const o=sipO(id);if(!o||sipIsPay(o))return;
   const rows=(o.lines||[]).map((l,i)=>`<div style="display:grid;grid-template-columns:minmax(0,1fr) 104px 70px 32px;gap:6px;align-items:center;margin:6px 0" dir="ltr"><span style="font-size:13px">${esc(l.name)}${l.pid?"":" ⚠"}</span>
    <span style="display:flex;align-items:center;gap:2px"><button class="btn g" style="padding:4px 8px" onclick="sipQ(${i},-1)">−</button><input type="number" inputmode="decimal" id="sq${i}" value="${num(l.qty)}" min="0" step="1" style="width:100%;min-width:0;text-align:center;-moz-appearance:textfield;appearance:textfield;padding:6px 2px"><button class="btn g" style="padding:4px 8px" onclick="sipQ(${i},1)">+</button></span><input type="number" inputmode="decimal" id="sp${i}" value="${num(l.price)>0?num(l.price):""}" placeholder="$" step="any" style="width:100%"><button class="btn g" onclick="document.getElementById('sq${i}').value=0">✕</button></div>`).join("");
   dlgOpen(`<h3 dir="auto">${esc(o.cname||"")}</h3><div style="font-size:11px;opacity:.7;display:grid;grid-template-columns:minmax(0,1fr) 104px 70px 32px;gap:6px" dir="ltr"><span>Mahsulot</span><span>Soni</span><span>Narxi $</span><span></span></div>${rows}
+   <div style="display:grid;grid-template-columns:auto 1fr 1fr;gap:6px;align-items:center;margin:10px 0"><b>پۇلى</b><select id="spt" onchange="$('#spa').style.visibility=this.value==='credit'?'hidden':'visible'">${[["credit","📒 نېسى"],["usd","💵 نەق $"],["uzs","💵 نەق سوم"]].map(([v,l])=>`<option value="${v}"${(sipCash(o.pay)?o.pay.cur:"credit")===v?" selected":""}>${l}</option>`).join("")}</select><input id="spa" inputmode="decimal" dir="ltr" placeholder="ئالغان پۇل" value="${sipCash(o.pay)?num(o.pay.amt):""}" style="width:100%;min-width:0;visibility:${sipCash(o.pay)?"visible":"hidden"}"></div>
    ${o.note?`<div class="fn" dir="auto">${esc(o.note)}</div>`:""}
    <div class="row dbtn" style="flex-wrap:wrap"><button class="btn" onclick="sipDecide('${id}',1)">✅ ماقۇللاش</button><button class="btn g" onclick="sipAdd('${id}')">＋ تاۋار قوشۇش</button><button class="btn g" onclick="sipSave('${id}')">ساقلاش</button><button class="btn danger" onclick="sipDecide('${id}',0)">❌ رەت</button><button class="btn g" onclick="dlgClose(false)">يېپىش</button></div>`)}
 
+function sipBack(o,L,pay){o.lines=L;o.pay=pay;sipOpen(o.id)}
 function sipQ(i,d){const e=$("#sq"+i);e.value=Math.max(0,num(e.value)+d)}
 let SIPPK={};
-function sipAdd(id){const o=sipO(id);o.lines=sipRead(id);SIPPK={};
+function sipAdd(id){const o=sipO(id);o.pay=sipPayRead();o.lines=sipRead(id);SIPPK={};
   const L=calc().filter(x=>!x.p.arch).sort((a,b)=>String(a.p.name).localeCompare(String(b.p.name)));
   dlgOpen(`<h3>تاۋار تاللاڭ</h3><div style="max-height:55vh;overflow:auto" dir="ltr">${L.map(x=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin:6px 0"><span style="font-size:13px;flex:1;min-width:0">${esc(x.p.name)}<br><small style="opacity:.7">${x.stock>0?"📦 "+fmtN(x.stock):"⚠ 0"} · ${fmtN(num(x.p.price))}</small></span><span style="display:flex;align-items:center;gap:4px"><button class="btn g" style="padding:4px 10px" onclick="sipPk('${x.p.id}',-1)">−</button><b id="pk_${x.p.id}" style="min-width:20px;text-align:center">0</b><button class="btn" style="padding:4px 10px" onclick="sipPk('${x.p.id}',1)">+</button></span></div>`).join("")}</div><div class="row dbtn"><button class="btn" id="pkok" onclick="sipPickDone('${id}')">قوشۇش</button><button class="btn g" onclick="sipOpen('${id}')">قايتىش</button></div>`)}
 function sipPk(pid,d){SIPPK[pid]=Math.max(0,(SIPPK[pid]||0)+d);$("#pk_"+pid).textContent=SIPPK[pid];const n=Object.values(SIPPK).reduce((a,b)=>a+b,0);$("#pkok").textContent="قوشۇش"+(n?" ("+n+")":"")}
 function sipPickDone(id){const o=sipO(id);Object.entries(SIPPK).forEach(([pid,q])=>{if(q<=0)return;const p=P(pid);if(!p)return;const e=o.lines.find(l=>l.pid===pid);if(e)e.qty=num(e.qty)+q;else o.lines.push({name:p.name,pid,qty:q,price:num(p.price)||null})});sipOpen(id)}
 function sipRead(id){const o=sipO(id);return (o.lines||[]).map((l,i)=>({...l,qty:num($("#sq"+i).value),price:num($("#sp"+i).value)||null})).filter(l=>l.qty>0)}
-async function sipSave(id){const o=sipO(id),L=sipRead(id);try{await sipPatch(id,{lines:L,total:sipTot({lines:L})});SIP=null;dlgClose(false);render()}catch(e){await note("ساقلانمىدى")}}
-async function sipDecide(id,yes){const o=sipO(id),L=sipRead(id);
+async function sipSave(id){const o=sipO(id),L=sipRead(id),pay=sipPayRead();if(pay&&pay.t==="cash"&&!(pay.amt>0)){await note("ئالغان پۇلنى يېزىڭ.");return}try{await sipPatch(id,{lines:L,total:sipTot({lines:L}),pay});SIP=null;dlgClose(false);render()}catch(e){await note("ساقلانمىدى")}}
+async function sipDecide(id,yes){const o=sipO(id),L=sipRead(id),pay=sipPayRead();
   if(yes){
     if(!L.length){await note("بۇيرۇتمىدا تاۋار قالمىدى");return}
     const bad=L.filter(l=>!l.pid||!P(l.pid)||!(num(l.price)>0));
     if(bad.length){await note("باھاسى ياكى تاۋارى يوق قۇر بار:\n"+bad.map(l=>l.name).join("\n"));return}
     const c=S.customers.find(x=>x.id===o.cid);if(!c){await note("مۇشتەرى تېپىلمىدى");return}
     const tot=sipTot({lines:L});
-    if(!await ask(`${c.name}\n${L.map(l=>l.name+" ×"+fmtN(l.qty)+" @"+fmtN(l.price)).join("\n")}\n\nجەمئىي ${fmt(tot)} — چەك (نېسى) ئېچىلىپ، مۇشتەرىگە Telegram ئارقىلىق خەۋەر بېرىلىدۇ.`,"ماقۇل"))return;
+    let pU=0,pS=0,rt=0,paid=0;
+    if(pay&&pay.t==="cash"){
+      if(!(pay.amt>0)){await note("ئالغان پۇلنى يېزىڭ.");return}
+      if(pay.cur==="uzs"){const f=await form("نەق "+somF(pay.amt),[{n:"r",l:"كۇرس: 1 $ = ? سوم",v:getRate()?String(getRate()):"",num:1,req:1}],"داۋاملاشتۇرۇش");if(!f||!num(f.r)){sipBack(o,L,pay);return}rt=num(f.r);pS=pay.amt;paid=r2(pS/rt)}
+      else{pU=pay.amt;paid=r2(pU)}
+      /* سومدا يۇمۇلاشتىن چىققان 1 $ غىچە ئارتۇق پەرق ھېسابلانمايدۇ */
+      if(paid>tot+(rt?1:0.004)){await note("ئالغان پۇل ("+fmt(paid)+") چەكتىن ("+fmt(tot)+") كۆپ. سان ياكى كۇرسنى تۈزىتىڭ.");sipBack(o,L,pay);return}
+      paid=Math.min(paid,tot)}
+    const left=r2(tot-paid),payM=paid?`نەق ئېلىندى ${pS?somF(pS)+" ("+fmt(paid)+")":fmt(paid)}${left>0.004?" · قالدى (نېسى) "+fmt(left):" · قەرز يوق"}`:"ھەممىسى نېسى";
+    if(!await ask(`${c.name}\n${L.map(l=>l.name+" ×"+fmtN(l.qty)+" @"+fmtN(l.price)).join("\n")}\n\nجەمئىي ${fmt(tot)}\n${payM}\n\nچەك ئېچىلىپ، مۇشتەرىگە Telegram ئارقىلىق خەۋەر بېرىلىدۇ.`,"ماقۇل"))return;
     if(!await sipFresh(o))return;
+    if(rt)keepRate(today(),rt);
     S.seq=Math.max(num(S.seq),...S.receipts.filter(x=>!x.o2&&!x.pre).map(x=>num(x.no)),0)+1;
-    const r={id:uid(),no:S.seq,date:today(),time:nowT(),cid:o.cid,disc:0,total:tot,paid:0,paidU:0,paidS:0,rate:0,change:0,pm:"n",by:WHO(),sip:id};
+    const r={id:uid(),no:S.seq,date:today(),time:nowT(),cid:o.cid,disc:0,total:tot,paid,paidU:r2(pU),paidS:r2(pS),rate:rt,change:0,pm:"n",by:WHO(),sip:id};
     S.receipts.push(r);const av=avgMap();
     L.forEach(l=>S.sales.push({id:uid(),pid:l.pid,qty:l.qty,price:l.price,cost:r2(av[l.pid]||0),date:r.date,cid:o.cid,rid:r.id,who:""}));
     go();
-    try{await sipPatch(id,{lines:L,total:tot,rid:r.id,rno:rNo(r)});
+    try{await sipPatch(id,{lines:L,total:tot,rid:r.id,rno:rNo(r),pay});
       let photo="";try{const ib=await imgBuild("r",r.id,r);photo=ib.cv.toDataURL("image/jpeg",.92).split(",")[1]}catch(e){}
-      const x=await fetch(SIPF(),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"decide",id,status:"approved",rno:rNo(r),lines:L,photo})});
+      const x=await fetch(SIPF(),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"decide",id,status:"approved",rno:rNo(r),lines:L,pay,photo})});
       if(!x.ok)throw 0;o.status="onaylandi";o.rno=rNo(r);o.lines=L}catch(e){await note("چەك ئېچىلدى، لېكىن مۇشتەرىگە خەۋەر بېرىلمىدى. «بۇرۇنقىلار» دىن قايتا سىناڭ.")}
     dlgClose(false);SIP=null;render();return}
   if(!await ask("بۇيرۇتما رەت قىلىنسۇنمۇ؟ مۇشتەرىگە «بولمىدى» دەپ خەۋەر بېرىلىدۇ.","رەت قىل",true))return;
@@ -4135,7 +4151,7 @@ function authCheck(final){
 function lockOpen(mode){LK.on=true;LK.mode=mode;LK.uid="";LK.pin="";LK.err="";if(mode==="pick"&&USERS().length===1)LK.uid=USERS()[0].id;
   document.body.classList.add("locked");lockDraw()}
 function lockNow(){CUR=null;try{localStorage.removeItem(KEY+"-cu")}catch(e){}closeMenu();if(dlgRes)dlgClose(null);$("#modal").classList.remove("on");lockOpen("pick");render()}
-const APP_VER="6.80";
+const APP_VER="6.81";
 const verNum=v=>String(v).split(".").reduce((a,x)=>a*1000+(+x||0),0);
 /* iPhone كونا نەشرىنى ساقلاپ قالمىسۇن: يېڭى نەشىر بولسا ئۆزى يېڭىلىنىدۇ */
 function chkUpd(){
