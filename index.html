@@ -8,6 +8,7 @@
 
 <title>ئامبار ۋە سېتىش</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;500;600;700&family=Noto+Sans:wght@400;500;600;700&display=swap">
+<script>try{if(localStorage.getItem("gelone-mode")!=="dark")document.documentElement.classList.add("lt")}catch(e){document.documentElement.classList.add("lt")}</script>
 <style>
 :root{--bg:#eef2f5;--g1:#e6eef3;--g2:#c9d7e0;--panel:#fff;--panel2:#f2f6f9;--ink:#1c2630;--mute:#6a7a86;--line:#e2e8ed;--acc:#1677b8;--accink:#fff;--bad:#c9382e;--ok:#1d8a55;--warn:#9a6200;--dark:#252d35;color-scheme:light;box-sizing:border-box}
 html{background:var(--bg)}
@@ -831,6 +832,32 @@ html,body{overflow-x:hidden;max-width:100%;-webkit-text-size-adjust:100%;text-si
 @media(max-width:430px){.bar .pill>svg{width:22px;height:22px;flex:none}.uchip span{display:none}.uchip{padding-inline:6px}}
 .pill{transition:transform .12s ease}.pill:active{transform:scale(.97)}
 .uchip{transition:background .15s ease}.uchip:active{background:rgba(255,255,255,.1)}
+/* ================= نۇرلۇق كۆرۈنۈش · كۆك-ئاق (light layer, html.lt) ================= */
+html.lt{--bg:#f3f6fb;--g1:#eaf0f9;--g2:#f3f6fb;--panel:#fff;--panel2:#f3f6fb;--panel3:#e7edf6;--ink:#1b2533;--mute:#667487;--line:#e1e8f2;--accink:#fff;--bad:#d63b30;--badsoft:rgba(214,59,48,.09);--ok:#168a55;--oksoft:rgba(22,138,85,.09);--warn:#a36200;--warnsoft:rgba(163,98,0,.10);--info:#1f6fe0;--infosoft:rgba(31,111,224,.09);--dark:#1b2533;color-scheme:light}
+html.lt,html.lt body{background:var(--bg);color:var(--ink)}
+html.lt body{background-image:none}
+html.lt ::selection{background:var(--accsoft)}
+html.lt .bar{background:rgba(255,255,255,.94);border-bottom:1px solid var(--line);backdrop-filter:blur(12px)}
+html.lt .tabbar{background:rgba(255,255,255,.97);border-top:1px solid var(--line);box-shadow:0 -6px 24px -14px rgba(20,40,80,.25)}
+html.lt .tabbar button{color:#6b7a8d}html.lt .tabbar button.on{color:var(--acc)}
+html.lt .pill{background:var(--panel2);color:var(--ink)}
+html.lt .home3{background:linear-gradient(180deg,var(--g1),var(--bg))}
+html.lt .card{background:var(--panel);border:1px solid var(--line);box-shadow:0 1px 2px rgba(20,40,80,.05),0 10px 24px -16px rgba(20,40,80,.22)}
+html.lt input,html.lt select,html.lt textarea{background:#fff;color:var(--ink);border:1px solid #d3ddeb}
+html.lt input::placeholder{color:#93a1b4}
+html.lt input:focus,html.lt select:focus,html.lt textarea:focus{background:#fff;border-color:var(--acc);box-shadow:0 0 0 3px var(--accsoft)}
+html.lt .cashhero{background:linear-gradient(160deg,#fff,#eef4fd);border:1px solid #d9e5f6;color:var(--ink)}
+html.lt .pstep button,html.lt .cstep button{background:#fff;color:var(--ink);border-color:var(--line)}
+html.lt .dw{background:#fff;color:var(--ink)}
+html.lt #toast{background:#1b2533;color:#fff}
+html.lt .stat.hero,html.lt .cashhero{background:linear-gradient(160deg,#fff,#eef4fd);border:1px solid #d9e5f6;color:var(--ink)}
+html.lt .stat.hero small,html.lt .cashhero small{color:var(--mute)}
+html.lt .stat.hero b,html.lt .cashhero b{color:var(--ink)}
+html.lt .sub2 span,html.lt .cashhero .foot{color:var(--mute)}
+html.lt .cashhero .btn.g{background:#fff;color:var(--ink);border-color:#d3ddeb}
+html.lt .alert{background:#fff1ef;color:#9b2a20;border:1px solid #f3cfc9}
+html.lt .alert.ok{background:#ecf9f2;color:#0f6a41;border-color:#c8e9d7}
+html.lt .alert.info{background:#eef5fd;color:#174f8f;border-color:#cfe1f5}
 </style>
 
 
@@ -2594,12 +2621,17 @@ const THEMES=[
  {k:"portaqal",l:"پورتاقال",acc:"#ff9f45",acc2:"#f0761a",rgb:"255,159,69",ink:"#2a1403",soft:"rgba(255,159,69,.15)",grad:"linear-gradient(135deg,#ffb15f 0%,#fa8c30 50%,#ee7318 100%)"},
  {k:"altun",l:"ئالتۇن",acc:"#f5c451",acc2:"#d99a1e",rgb:"245,196,81",ink:"#2a1f03",soft:"rgba(245,196,81,.16)",grad:"linear-gradient(135deg,#ffd56a 0%,#f3bd3f 50%,#dca022 100%)"}
 ];
-function curTheme(){return THEMES.find(t=>t.k===S.theme)||THEMES[0]}
+function isLight(){return document.documentElement.classList.contains("lt")}
+function curTheme(){return THEMES.find(t=>t.k===S.theme)||THEMES.find(t=>t.k==="kok"&&isLight())||THEMES[0]}
 function applyTheme(){const t=curTheme(),st=document.documentElement.style;
+  if(isLight()){const h=t.acc2.replace("#",""),r=parseInt(h.slice(0,2),16),g=parseInt(h.slice(2,4),16),b=parseInt(h.slice(4,6),16);
+    st.setProperty("--acc",t.acc2);st.setProperty("--acc2",t.acc2);st.setProperty("--accrgb",r+","+g+","+b);
+    st.setProperty("--accink","#fff");st.setProperty("--accsoft","rgba("+r+","+g+","+b+",.10)");st.setProperty("--accgrad","linear-gradient(135deg,"+t.acc2+","+t.acc2+")");return}
   st.setProperty("--acc",t.acc);st.setProperty("--acc2",t.acc2);st.setProperty("--accrgb",t.rgb);
   st.setProperty("--accink",t.ink);st.setProperty("--accsoft",t.soft);st.setProperty("--accgrad",t.grad);}
+function setMode(m){try{localStorage.setItem("gelone-mode",m)}catch(e){}document.documentElement.classList.toggle("lt",m!=="dark");applyTheme();go();toast(m==="dark"?"قاراڭغۇ كۆرۈنۈش":"نۇرلۇق كۆرۈنۈش")}
 function setTheme(k){S.theme=k;applyTheme();go();toast("رەڭ ئۆزگەرتىلدى")}
-function themeCard(){return `<div class="card"><h2>ئەپنىڭ رەڭگى</h2><div class="foot" style="margin-bottom:10px">دۇكاننىڭ ئاساسىي رەڭگىنى تاللاڭ. ھەممە تېلېفونغا ئورتاق.</div>
+function themeCard(){return `<div class="card"><h2>كۆرۈنۈش</h2><div class="seg" style="margin-bottom:14px"><button class="${isLight()?"on":""}" onclick="setMode('light')">نۇرلۇق</button><button class="${isLight()?"":"on"}" onclick="setMode('dark')">قاراڭغۇ</button></div><h2>ئەپنىڭ رەڭگى</h2><div class="foot" style="margin-bottom:10px">دۇكاننىڭ ئاساسىي رەڭگىنى تاللاڭ. ھەممە تېلېفونغا ئورتاق.</div>
   <div class="cpkrow">${THEMES.map(t=>`<button class="cpk${curTheme().k===t.k?" on":""}" onclick="setTheme('${t.k}')" title="${t.l}" aria-label="${t.l}"><i style="background:${t.grad}"></i><small>${t.l}</small></button>`).join("")}</div></div>`}
 function FS(){try{return parseFloat(localStorage.getItem(KEY+"-fs"))||1.15}catch(e){return 1.15}}
 function setFS(v){try{localStorage.setItem(KEY+"-fs",String(v))}catch(e){}document.documentElement.style.setProperty("--z",v);render()}
@@ -4059,7 +4091,7 @@ function authCheck(final){
 function lockOpen(mode){LK.on=true;LK.mode=mode;LK.uid="";LK.pin="";LK.err="";if(mode==="pick"&&USERS().length===1)LK.uid=USERS()[0].id;
   document.body.classList.add("locked");lockDraw()}
 function lockNow(){CUR=null;try{localStorage.removeItem(KEY+"-cu")}catch(e){}closeMenu();if(dlgRes)dlgClose(null);$("#modal").classList.remove("on");lockOpen("pick");render()}
-const APP_VER="6.67";
+const APP_VER="6.68";
 const verNum=v=>String(v).split(".").reduce((a,x)=>a*1000+(+x||0),0);
 /* iPhone كونا نەشرىنى ساقلاپ قالمىسۇن: يېڭى نەشىر بولسا ئۆزى يېڭىلىنىدۇ */
 function chkUpd(){
