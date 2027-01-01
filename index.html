@@ -8,6 +8,7 @@
 
 <title>ئامبار ۋە سېتىش</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;500;600;700&family=Noto+Sans:wght@400;500;600;700&display=swap">
+<script>try{if(localStorage.getItem("gelone-mode")==="light")document.documentElement.classList.add("lt")}catch(e){}</script>
 <style>
 :root{--bg:#eef2f5;--g1:#e6eef3;--g2:#c9d7e0;--panel:#fff;--panel2:#f2f6f9;--ink:#1c2630;--mute:#6a7a86;--line:#e2e8ed;--acc:#1677b8;--accink:#fff;--bad:#c9382e;--ok:#1d8a55;--warn:#9a6200;--dark:#252d35;color-scheme:light;box-sizing:border-box}
 html{background:var(--bg)}
@@ -831,6 +832,32 @@ html,body{overflow-x:hidden;max-width:100%;-webkit-text-size-adjust:100%;text-si
 @media(max-width:430px){.bar .pill>svg{width:22px;height:22px;flex:none}.uchip span{display:none}.uchip{padding-inline:6px}}
 .pill{transition:transform .12s ease}.pill:active{transform:scale(.97)}
 .uchip{transition:background .15s ease}.uchip:active{background:rgba(255,255,255,.1)}
+/* ================= نۇرلۇق كۆرۈنۈش · كۆك-ئاق (light layer, html.lt) ================= */
+html.lt{--bg:#f3f6fb;--g1:#eaf0f9;--g2:#f3f6fb;--panel:#fff;--panel2:#f3f6fb;--panel3:#e7edf6;--ink:#1b2533;--mute:#667487;--line:#e1e8f2;--accink:#fff;--bad:#d63b30;--badsoft:rgba(214,59,48,.09);--ok:#168a55;--oksoft:rgba(22,138,85,.09);--warn:#a36200;--warnsoft:rgba(163,98,0,.10);--info:#1f6fe0;--infosoft:rgba(31,111,224,.09);--dark:#1b2533;color-scheme:light}
+html.lt,html.lt body{background:var(--bg);color:var(--ink)}
+html.lt body{background-image:none}
+html.lt ::selection{background:var(--accsoft)}
+html.lt .bar{background:rgba(255,255,255,.94);border-bottom:1px solid var(--line);backdrop-filter:blur(12px)}
+html.lt .tabbar{background:rgba(255,255,255,.97);border-top:1px solid var(--line);box-shadow:0 -6px 24px -14px rgba(20,40,80,.25)}
+html.lt .tabbar button{color:#6b7a8d}html.lt .tabbar button.on{color:var(--acc)}
+html.lt .pill{background:var(--panel2);color:var(--ink)}
+html.lt .home3{background:linear-gradient(180deg,var(--g1),var(--bg))}
+html.lt .card{background:var(--panel);border:1px solid var(--line);box-shadow:0 1px 2px rgba(20,40,80,.05),0 10px 24px -16px rgba(20,40,80,.22)}
+html.lt input,html.lt select,html.lt textarea{background:#fff;color:var(--ink);border:1px solid #d3ddeb}
+html.lt input::placeholder{color:#93a1b4}
+html.lt input:focus,html.lt select:focus,html.lt textarea:focus{background:#fff;border-color:var(--acc);box-shadow:0 0 0 3px var(--accsoft)}
+html.lt .cashhero{background:linear-gradient(160deg,#fff,#eef4fd);border:1px solid #d9e5f6;color:var(--ink)}
+html.lt .pstep button,html.lt .cstep button{background:#fff;color:var(--ink);border-color:var(--line)}
+html.lt .dw{background:#fff;color:var(--ink)}
+html.lt #toast{background:#1b2533;color:#fff}
+html.lt .stat.hero,html.lt .cashhero{background:linear-gradient(160deg,#fff,#eef4fd);border:1px solid #d9e5f6;color:var(--ink)}
+html.lt .stat.hero small,html.lt .cashhero small{color:var(--mute)}
+html.lt .stat.hero b,html.lt .cashhero b{color:var(--ink)}
+html.lt .sub2 span,html.lt .cashhero .foot{color:var(--mute)}
+html.lt .cashhero .btn.g{background:#fff;color:var(--ink);border-color:#d3ddeb}
+html.lt .alert{background:#fff1ef;color:#9b2a20;border:1px solid #f3cfc9}
+html.lt .alert.ok{background:#ecf9f2;color:#0f6a41;border-color:#c8e9d7}
+html.lt .alert.info{background:#eef5fd;color:#174f8f;border-color:#cfe1f5}
 </style>
 
 
@@ -937,7 +964,7 @@ html,body{overflow-x:hidden;max-width:100%;-webkit-text-size-adjust:100%;text-si
 <script type="application/json" id="initdata"></script>
 <script type="application/json" id="seeddata"></script>
 <script>
-const TABS=[["panel","باش بەت"],["kasa","سېتىش"],["urun","تاۋارلار"],["sandoq","پۇل ساندۇقى"],["hesap","ھېساباتلىشىش"],["musteri","مۇشتەرى ۋە نېسى"],["alis","مال كىرگۈزۈش"],["gider","چىقىملار"],["islem","بارلىق خاتىرىلەر"],["rapor","دوكلاتلار"],["not","Not"],["siparis","Sipariş"],["o2","Ortak 2"],["ayar","تەڭشەكلەر"]];
+const TABS=[["panel","باش بەت"],["kasa","سېتىش"],["urun","تاۋارلار"],["sandoq","پۇل ساندۇقى"],["hesap","ھېساباتلىشىش"],["musteri","مۇشتەرى ۋە نېسى"],["alis","مال كىرگۈزۈش"],["gider","چىقىملار"],["islem","بارلىق خاتىرىلەر"],["rapor","دوكلاتلار"],["not","خاتىرە"],["siparis","بۇيرۇتمىلار"],["seri","سېرىيە نومۇرى"],["fisler","چەكلەر (كۈنى بويىچە)"],["o2","ئورتاق 2"],["ayar","تەڭشەكلەر"]];
 const SHOP_ID=window.SHOP_ID||"main",P2=SHOP_ID!=="main";
 const KEY=P2?"stok-ug-"+SHOP_ID:"stok-ug-v2";
 const blank=()=>({cur:"₺",shop:"",addr:"",phone:"",products:[],buys:[],sales:[],receipts:[],expenses:[],customers:[],payments:[],trash:[],services:[],ustas:[],seq:0,sseq:0,pseq:0,rates:{},o2ok:[],o2no:[],o2d:[]});
@@ -1125,10 +1152,10 @@ function render(){
   const mb=k=>{const t=TABS.find(x=>x[0]===k);return t?`<button class="${k===tab?"on":""}" onclick="setTab('${k}')">${svgI(TICON[k],22)}${t[1]}</button>`:""};
   $("#dw").innerHTML=`<h3>${esc(S.shop||"دۇكىنىم")}${st?`<small class="role">خىزمەتچى ھالىتى</small>`:""}</h3>`
     +`<div class="dwg">كۈندىلىك ئىشلار</div>`+["panel","kasa","urun","musteri"].map(mb).join("")
-    +(CAN("rep")?`<div class="dwg">باشقۇرۇش</div>`+(P2?["gider","islem"]:["gider","hesap","not","siparis","o2","islem","rapor"]).map(mb).join(""):"")
+    +(CAN("rep")?`<div class="dwg">باشقۇرۇش</div>`+(P2?["gider","islem"]:["gider","hesap","not","siparis","o2","islem","fisler","seri","rapor"]).map(mb).join(""):"")
     +`<div class="dwg"></div>`+mb("ayar");
   $("#tabbar").innerHTML=[["panel","home","باش بەت"],["kasa","cart","سېتىش"],["urun","box","تاۋار"],["musteri","users","نېسى"],...(CAN("rep")&&!P2?[["not","note","Not"]]:[])].map(([k,i,l])=>`<button class="${k===tab?"on":""}" onclick="setTab('${k}')">${svgI(i,26)}${l}</button>`).join("");
-  const f={panel,islem,kasa,urun,alis,gider,musteri,servis,sandoq,hesap,rapor,ayar,trash,not:notePage,siparis:siparisPage,o2:o2Page}[tab];
+  const f={panel,islem,kasa,urun,alis,gider,musteri,servis,sandoq,hesap,rapor,ayar,trash,not:notePage,siparis:siparisPage,seri:seriPage,fisler:fislerPage,o2:o2Page}[tab];
   const body=f();
   /* قايتا سىزىلغاندا تىزىملىكلەر ئورنىدا قالسۇن (iPhone دا سەكرەپ كەتمىسۇن) */
   const keep=[...document.querySelectorAll("#view .chips,#view .lst,#view .cchips,#view .whl")].map(e=>[e.className,e.scrollTop,e.scrollLeft]),wy=window.scrollY;
@@ -1184,7 +1211,7 @@ function dayList(n){const out=[];for(let i=n-1;i>=0;i--){const d=new Date();d.se
 
 /* ---------- Ana sayfa ---------- */
 const IC={home:"M3 11l9-7 9 7v9H3z",cart:"M3 4h2l2 11h11l2-8H6M9 20h.01M17 20h.01",box:"M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10",inb:"M12 3v12M7 10l5 5 5-5M4 21h16",exp:"M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6",users:"M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-4 3-6 7-6s7 2 7 6M17 11a3 3 0 1 0 0-6M22 21c0-3-2-5-5-5",chart:"M4 20V11M10 20V5M16 20v-8M22 20H2",gear:"M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2",pie:"M12 3a9 9 0 1 0 9 9h-9zM15 3.3A9 9 0 0 1 20.7 9H15z",cal:"M4 6h16v15H4zM4 10h16M8 3v4M16 3v4",note:"M6 3h12v18H6zM9 8h6M9 12h6M9 16h4",coin:"M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM14.5 9H11a1.5 1.5 0 0 0 0 3h2a1.5 1.5 0 0 1 0 3H9.5M12 7v2M12 15v2",trash:"M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14"};
-const TICON={siparis:"inb",hesap:"pie",sandoq:"wal",servis:"tool",panel:"home",islem:"clock",kasa:"cart",urun:"box",alis:"inb",gider:"exp",musteri:"users",rapor:"chart",ayar:"gear",not:"note",o2:"users"};
+const TICON={siparis:"inb",seri:"box",fisler:"clock",hesap:"pie",sandoq:"wal",servis:"tool",panel:"home",islem:"clock",kasa:"cart",urun:"box",alis:"inb",gider:"exp",musteri:"users",rapor:"chart",ayar:"gear",not:"note",o2:"users"};
 const svgI=(k,s=20)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24"><path d="${IC[k]}"/></svg>`;
 const PAL=["#1fc7b6","#f4b955","#ff6f61","#8b7bff","#6cb4ff","#45d99a"];
 function donut(items,center1,center2){
@@ -1368,7 +1395,7 @@ function kasa(){
   <div><div class="card"><h2>سېۋەت${cart.length?` <span class="foot" style="font-weight:400">· ${cart.length} خىل تاۋار</span>`:""}</h2>
     ${cart.length?cart.map((x,i)=>{const p=P(x.pid)||{name:pname(x.pid)},sp=spec(p);return `<div class="cl">
   <div class="cl-top">${pav(p,42)}<div class="cl-info"><b>${esc(p.name)}</b>${sp?`<span class="spec" dir="auto">${esc(sp)}</span>`:p.cat?`<span class="spec">${esc(p.cat)}</span>`:""}${x.qty>st[x.pid]?`<span class="low" style="font-size:12px">ئامباردا ${fmtN(st[x.pid])} ${esc(unitOf(p))} بار</span>`:""}${plHint(x)}</div><button class="x" title="سېۋەتتىن ئېلىۋېتىش" aria-label="ئېلىۋېتىش" onclick="cart.splice(${i},1);render()">✕</button></div>
-  <div class="cl-bot"><button class="cl-price${x.cust?" wasc":""}" title="باھانى ئۆزگەرتىش ئۈچۈن بېسىڭ" onclick="cPrice(${i})"><span class="cpv">${fmt(x.price)}</span><span class="cpe">✎ ئۆزگەرتىش</span></button><div class="qty"><button onclick="cQty(${i},-1)" aria-label="ئازايتىش">−</button><input value="${x.qty}" inputmode="decimal" aria-label="سانى" onchange="cSet(${i},this.value)"><button onclick="cQty(${i},1)" aria-label="كۆپەيتىش">+</button></div><b class="r">${fmt(x.qty*x.price)}</b></div></div>`}).join(""):`<div class="empty">ئۈستىدىكى تاۋارلارنى بېسىپ سېۋەتكە قوشۇڭ.</div>`}
+  <div class="cl-bot"><button class="cl-price${x.cust?" wasc":""}" title="باھانى ئۆزگەرتىش ئۈچۈن بېسىڭ" onclick="cPrice(${i})"><span class="cpv">${fmt(x.price)}</span><span class="cpe">✎ ئۆزگەرتىش</span></button><div class="qty"><button onclick="cQty(${i},-1)" aria-label="ئازايتىش">−</button><input value="${x.qty}" inputmode="decimal" aria-label="سانى" onchange="cSet(${i},this.value)"><button onclick="cQty(${i},1)" aria-label="كۆپەيتىش">+</button></div><b class="r">${fmt(x.qty*x.price)}</b></div><button type="button" class="x e" style="margin-top:6px" onclick="cSN(${i})"><span dir="auto">${x.sn?"SN: "+esc(x.sn):"＃ سېرىيە نومۇرى"}</span></button></div>`}).join(""):`<div class="empty">ئۈستىدىكى تاۋارلارنى بېسىپ سېۋەتكە قوشۇڭ.</div>`}
     ${(()=>{const o=cartCid?joinOpts(cartCid):[];if(!o.length)return "";const t=cartJoin===null?null:joinTarget();return `<div class="joinbox"><div class="foot">بۇ مۇشتەرىنىڭ ئوچۇق نېسى چېكى بار. بۇ سېتىش قايسى چەككە يېزىلسۇن؟</div><div class="jseg">${o.map(R=>`<button type="button" class="${t&&t.id===R.id?"on":""}" onclick="cartJoin='${R.id}';render()"><b dir="ltr">${rNo(R)}</b> غا قوشۇش<small>نېسى ${fmt(famBal(R))}</small></button>`).join("")}<button type="button" class="${cartJoin==="new"?"on":""}" onclick="cartJoin='new';render()">＋ يېڭى چەك</button></div></div>`})()}
     <div class="total"><span>جەمئىي</span><b>${fmt(tot)}</b></div>
     <button type="button" class="btn g" style="width:100%;margin-bottom:10px" onclick="document.getElementById('kasatop').scrollIntoView({behavior:'smooth',block:'start'})">↑ تاۋار قوشۇش ياكى ئۆزگەرتىش</button>
@@ -1591,7 +1618,7 @@ async function checkout(){
     else{S.seq=Math.max(num(S.seq),...S.receipts.filter(x=>!x.o2&&!x.pre).map(x=>num(x.no)),0)+1;newNo=S.seq}}
   const r={id:uid(),no:jr?0:newNo,date:cartOld?cartOldDate:today(),time:cartOld?"":nowT(),cid:cartCid,disc,total:tot,paid:r2(paid),paidU:r2(pU),paidS:r2(pS),rate:(pS?rate:0),change,pm:cartPm,by:WHO()};if(cartOld)r.pre=1;if(jr){r.par=jr.id;r.ts=Date.now()}{const nt=String(cartNote||"").trim();if(nt){if(jr){const rt=rRoot(jr);rt.note=(rt.note?rt.note+" · ":"")+nt}else r.note=nt}}
   S.receipts.push(r);
-  {const av=avgMap();cart.forEach(x=>S.sales.push({id:uid(),pid:x.pid,qty:x.qty,price:x.price,cost:r2(av[x.pid]||0),date:r.date,cid:cartCid,rid:r.id,who:"",...(cartOld?{pre:1}:{})}))}
+  {const av=avgMap();cart.forEach(x=>S.sales.push({id:uid(),pid:x.pid,qty:x.qty,price:x.price,cost:r2(av[x.pid]||0),date:r.date,cid:cartCid,rid:r.id,who:"",...(x.sn?{sn:x.sn}:{}),...(cartOld?{pre:1}:{})}))}
   if(cartOld)cartOldDate=r.date;cartOld=false;
   cart=[];cartDisc="";cartNote="";cartPaid="";cartPaidSom="";cartCid="";cartPm="n";cartChosen=false;cartCur="";cartRate="";cartJoin=null;
   go();showR(r.id,1);
@@ -1671,7 +1698,7 @@ function receiptHTML(r){
   const F=(l,v,cl)=>`<tr class="${cl||""}"><td colspan="4" class="l">${l}</td><td class="n">${v}</td></tr>`;
   let n=0;const pcOf=catRGB;
   const rows=fam.map((m,mi)=>{const L=S.sales.filter(x=>x.rid===m.id);
-    return (mi?`<tr class="grp"><td colspan="5">${rNo(m)} · ${fD(m.date)} ${esc(m.time||"")} · qo'shimcha savdo</td></tr>`:"")+L.map(x=>{const p=P(x.pid)||{},sp=spec(p);n++;const rt=Math.min(x.qty,rq[x.pid]||0);rq[x.pid]=(rq[x.pid]||0)-rt;const full=rt>0.0001&&rt>=x.qty-0.0001;return `<tr data-pc${full?' class="rt"':""} style="--pc:${pcOf(x.pid)}"><td class="c">${n}</td><td><span dir="auto">${esc(pname(x.pid))}</span>${sp?`<small dir="auto">${esc(sp)}</small>`:""}${rt>0.0001?`<small class="rtn">↩ ${full?"qaytarildi":fmtN(rt)+" ta qaytarildi"}</small>`:""}</td><td class="n">${fmtN(x.qty)}</td><td class="n">${fmtN(x.price)}</td><td class="n">${fmtN(x.qty*x.price)}</td></tr>`}).join("")}).join("");
+    return (mi?`<tr class="grp"><td colspan="5">${rNo(m)} · ${fD(m.date)} ${esc(m.time||"")} · qo'shimcha savdo</td></tr>`:"")+L.map(x=>{const p=P(x.pid)||{},sp=spec(p);n++;const rt=Math.min(x.qty,rq[x.pid]||0);rq[x.pid]=(rq[x.pid]||0)-rt;const full=rt>0.0001&&rt>=x.qty-0.0001;return `<tr data-pc${full?' class="rt"':""} style="--pc:${pcOf(x.pid)}"><td class="c">${n}</td><td><span dir="auto">${esc(pname(x.pid))}</span>${sp?`<small dir="auto">${esc(sp)}</small>`:""}${x.sn?`<small dir="ltr">SN: ${esc(x.sn)}</small>`:""}${rt>0.0001?`<small class="rtn">↩ ${full?"qaytarildi":fmtN(rt)+" ta qaytarildi"}</small>`:""}</td><td class="n">${fmtN(x.qty)}</td><td class="n">${fmtN(x.price)}</td><td class="n">${fmtN(x.qty*x.price)}</td></tr>`}).join("")}).join("");
   const pmL=m=>(m.pm&&m.pm!=="n"?" ("+({k:"karta",h:"o'tkazma"}[m.pm])+")":" (naqd)")+(m.fx?`<small>${fxNote(m.fx)}</small>`:"");
   return `<div class="fis" id="fis" dir="ltr" lang="uz">
   ${xHead("SOTUV CHEKI",[["Chek №",rNo(r)],["Sana",fD(r.date)+" "+esc(r.time||"")+(multi&&fam[fam.length-1].date!==r.date?" — "+fD(fam[fam.length-1].date):"")],r.by?["Sotuvchi",`<span dir="auto">${esc(r.by)}</span>`]:null,c?["Mijoz",`<span dir="auto">${esc(c.name)}</span>`]:null,])}
@@ -1817,14 +1844,14 @@ function xHead(title,rows){
 
 function showR(id,fresh){
   const r0=S.receipts.find(x=>x.id===id);if(!r0)return;const r=rRoot(r0);
-  $("#sheet").innerHTML=(fresh?`<div class="okbar noprint"><span class="okic">✓</span><div><b>سېتىش تاماملاندى</b><small>چەك ${rNo(r0)} ساقلاندى · ${fmt(r0.total)}${r0.par?" · "+rNo(r)+" چېكىگە قوشۇلدى":""}</small></div></div>`:"")+receiptHTML(r)+lossBox(r)+signBtns("r",r)+`<div class="row noprint rbtns" style="margin-top:14px"><button class="btn" onclick="closeM()">${fresh?"تامام":"تاقاش"}</button><button class="btn g" onclick="shareR('${r.id}')">ھەمبەھىرلەش</button><button class="btn g" onclick="dlR('${r.id}')">${window.AndroidBridge?"بېسىش / PDF":"چۈشۈرۈش"}</button></div><div class="row noprint" style="margin-top:10px;justify-content:space-between"><button class="btn s g" onclick="retR('${r.id}')">تاۋار قايتۇرۇش</button>${r.cid&&famBal(r)>0.004?`<button class="btn s" onclick="payR('${r.id}')">پۇل ئېلىش · قالدۇق ${fmtN(famBal(r))}</button>`:""}</div><div class="row noprint" style="margin-top:6px;justify-content:space-between"><button class="x e" onclick="editFamDate('${r.id}')">✎ چېسلانى تۈزىتىش</button><button class="x e" onclick="editRNote('${r.id}')">✎ ئىزاھات</button><button class="x" title="چەكنى بىكار قىلىش" onclick="voidR('${r.id}')">چەكنى بىكار قىلىش</button></div><div id="rmsg" class="foot noprint"></div>`;
+  $("#sheet").innerHTML=(fresh?`<div class="okbar noprint"><span class="okic">✓</span><div><b>سېتىش تاماملاندى</b><small>چەك ${rNo(r0)} ساقلاندى · ${fmt(r0.total)}${r0.par?" · "+rNo(r)+" چېكىگە قوشۇلدى":""}</small></div></div>`:"")+receiptHTML(r)+lossBox(r)+signBtns("r",r)+`<div class="row noprint rbtns" style="margin-top:14px"><button class="btn" onclick="closeM()">${fresh?"تامام":"تاقاش"}</button><button class="btn g" onclick="shareR('${r.id}')">ھەمبەھىرلەش</button><button class="btn g" onclick="dlR('${r.id}')">${window.AndroidBridge?"بېسىش / PDF":"چۈشۈرۈش"}</button></div><div class="row noprint" style="margin-top:10px;justify-content:space-between"><button class="btn s g" onclick="retR('${r.id}')">تاۋار قايتۇرۇش</button>${r.cid&&famBal(r)>0.004?`<button class="btn s" onclick="payR('${r.id}')">پۇل ئېلىش · قالدۇق ${fmtN(famBal(r))}</button>`:""}</div><div class="row noprint" style="margin-top:6px;justify-content:space-between"><button class="x e" onclick="editFamDate('${r.id}')">✎ چېسلانى تۈزىتىش</button><button class="x e" onclick="editRNote('${r.id}')">✎ ئىزاھات</button><button class="x e" onclick="editRSN('${r.id}')">✎ SN</button><button class="x" title="چەكنى بىكار قىلىش" onclick="voidR('${r.id}')">چەكنى بىكار قىلىش</button></div><div id="rmsg" class="foot noprint"></div>`;
   $("#modal").classList.add("on");
 }
 function closeM(){$("#modal").classList.remove("on");stopCam();if(tab==="kasa")$("#bc")?.focus()}
 function printR(){try{window.print()}catch(e){}setTimeout(()=>{$("#rmsg").textContent="بېسىش كۆزنىكى ئېچىلمىسا، چەكنى چۈشۈرۈپ ئاندىن بېسىڭ."},800)}
 function rText(r){
   r=rRoot(r);const fam=rFam(r),ids=new Set(fam.map(x=>x.id)),due=famBal(r),RP=rChain(r).filter(x=>x.alloc),disc=fam.reduce((a,m)=>a+num(m.disc),0),tot=fam.reduce((a,m)=>a+num(m.total),0);
-  const lines=fam.flatMap((m,mi)=>[mi?`— ${rNo(m)} · ${fD(m.date)} —`:"",...S.sales.filter(x=>x.rid===m.id).map(x=>{const p=P(x.pid)||{};return `${pname(x.pid)}${spec(p)?" ("+spec(p)+")":""}\n  ${fmtN(x.qty)} × ${fmtN(x.price)} = ${fmtN(x.qty*x.price)}`})]);
+  const lines=fam.flatMap((m,mi)=>[mi?`— ${rNo(m)} · ${fD(m.date)} —`:"",...S.sales.filter(x=>x.rid===m.id).map(x=>{const p=P(x.pid)||{};return `${pname(x.pid)}${spec(p)?" ("+spec(p)+")":""}\n  ${fmtN(x.qty)} × ${fmtN(x.price)} = ${fmtN(x.qty*x.price)}${x.sn?"\n  SN: "+x.sn:""}`})]);
   return [S.shop||"Savdo cheki","Tel/Telegram/WhatsApp: "+(S.phone||DEF_PHONE),`Chek № ${rNo(r)}  ${fD(r.date)} ${r.time||""}`,r.cid?"Mijoz: "+cname(r.cid):"",r.note?"Izoh: "+r.note:"","-----",...lines,"-----",disc?"Chegirma: -"+fmtN(disc):"","JAMI: "+fmtN(tot)+" "+S.cur,...fam.map((m,mi)=>!mi?"To'landi: "+fmtN(m.paid)+(m.fx?" ("+fxNote(m.fx)+")":""):num(m.paid)?rNo(m)+" to'landi: "+fmtN(m.paid):""),...RP.map(p=>payNo(p)+" ("+fD(p.date)+"): "+fmtN(r2(p.alloc.filter(a=>ids.has(a.rid)).reduce((t,a)=>t+num(a.a),0)))),due>0.004?"Qoldiq (qarz): "+fmtN(due):"","Xaridingiz uchun rahmat!"].filter(Boolean).join("\n");
 }
 
@@ -2450,11 +2477,11 @@ async function ncPhoto(inp){
 }
 function addC(e){e.preventDefault();const f=e.target;S.customers.push({id:uid(),name:f.n.value.trim(),phone:f.t.value.trim(),city:f.a.value.trim(),note:f.w.value.trim(),img:ncImg||"",photos:ncPhotos.map(id=>({id,date:today(),note:""}))});ncImg="";ncPhotos=[];go();toast("مۇشتەرى قوشۇلدى")}
 function payR(rid){const r=S.receipts.find(x=>x.id===rid);if(!r||!r.cid)return;const open=rFam(rRoot(r)).filter(m=>rBal(m)>0.004);if(!open.length){$("#rmsg").textContent="بۇ چەكنىڭ قەرزى يوق.";return}closeM();payC(r.cid,open[0].id)}
-async function payC(id,preR){
+async function payC(id,preR,pre){
   const O=openR(id),fields=[];
   const rItems=r=>{const t=S.sales.filter(x=>x.rid===r.id).map(x=>pname(x.pid)+(num(x.qty)!==1?" ×"+fmtN(x.qty):"")).join("، ");return t.length>70?t.slice(0,68)+"…":t};
   if(O.length)fields.push({n:"r",l:"بۇ پۇل نېمە ئۈچۈن؟ (چەك تاللاڭ ياكى ئومۇمىي قەرز)",v:O.some(r=>r.id===preR)?preR:"",opts:[["","— تاللاڭ —"],["_g","ئومۇمىي قەرزدىن چۈشۈرۈش (ھېچقانداق چەككە باغلىماي)"],...O.map(r=>[r.id,rNo(r)+" · "+fD(r.date)+" · جەمى "+fmtN(r.total)+" · قالدۇق "+fmtN(rBal(r))+(rItems(r)?" · "+rItems(r):"")])]});
-  fields.push({n:"cu",l:"قايسى پۇل؟",v:"usd",opts:[["usd","$ دوللار"],["uzs","سوم"]]},{n:"a",l:"قانچە پۇل ئالدىڭىز؟",v:O.some(r=>r.id===preR)?String(rBal(O.find(r=>r.id===preR))):O.length===1?String(rBal(O[0])):"",num:1,req:1},{n:"rt",l:"كۇرس: 1 $ = ? سوم (پەقەت سوم ئۈچۈن)",v:getRate()?String(getRate()):"",num:1},{n:"pm",l:"قانداق؟",v:"n",opts:pmOpts()},{n:"d",l:"چېسلا",v:today(),type:"date",req:1},{n:"w",l:"ئىزاھات (چەكتە كۆرۈنىدۇ)",v:"",ta:1});
+  fields.push({n:"cu",l:"قايسى پۇل؟",v:pre?pre.cur:"usd",opts:[["usd","$ دوللار"],["uzs","سوم"]]},{n:"a",l:"قانچە پۇل ئالدىڭىز؟",v:pre?String(pre.a):O.some(r=>r.id===preR)?String(rBal(O.find(r=>r.id===preR))):O.length===1?String(rBal(O[0])):"",num:1,req:1},{n:"rt",l:"كۇرس: 1 $ = ? سوم (پەقەت سوم ئۈچۈن)",v:getRate()?String(getRate()):"",num:1},{n:"pm",l:"قانداق؟",v:"n",opts:pmOpts()},{n:"d",l:"چېسلا",v:today(),type:"date",req:1},{n:"w",l:"ئىزاھات (چەكتە كۆرۈنىدۇ)",v:pre?pre.w||"":"",ta:1});
   const _db=(cust().find(x=>x.c.id===id)||{debt:0}).debt,_adv=!O.length&&_db<=0.004;
   const f=await form((_adv?"ئالدىن پۇل ئېلىش — ":"پۇل ئېلىش — ")+cname(id),fields,"ساقلاش");if(!f||!num(f.a))return;
   if(_adv&&!await ask("بۇ مۇشتەرىنىڭ ئوچۇق قەرزى يوق.\nئالغان "+fmtN(num(f.a))+" پۇل «ئالدىن تۆلەش (ئاۋانس)» بولۇپ ساقلىنىدۇ ۋە كېيىن تاۋار بەرگەندە شۇنىڭدىن چۈشىدۇ.\nماقۇلمۇ؟","ھەئە، ساقلا"))return;
@@ -2467,7 +2494,7 @@ async function payC(id,preR){
   if(pick){const b=rBal(pick),a=r2(Math.min(b,amt));
     if(amt>b+0.004&&!await ask(rNo(pick)+" نىڭ قالدۇقى "+fmtN(b)+". سىز "+fmtN(amt)+" ئالدىڭىز.\nئارتۇق "+fmtN(r2(amt-b))+" ئومۇمىي قەرزدىن چۈشىدۇ (باشقا چەككە باغلانمايدۇ).\nماقۇلمۇ؟","ھەئە، ساقلا"))return;
     if(a>0)alloc.push({rid:pick.id,a,left:r2(b-a)})}
-  S.payments.push({id:pid_,no:nextP(),before,after:r2(before-amt),alloc,cid:id,by:WHO(),amount:amt,date:okDate(f.d),time:nowT(),ts:Date.now(),pm:f.pm||"n",...(String(f.w||"").trim()?{note:String(f.w).trim()}:{}),...(fx?{fx}:{})});go();showP(pid_,1);tgPay(pid_)}
+  S.payments.push({id:pid_,no:nextP(),before,after:r2(before-amt),alloc,cid:id,by:WHO(),amount:amt,date:okDate(f.d),time:nowT(),ts:Date.now(),pm:f.pm||"n",...(String(f.w||"").trim()?{note:String(f.w).trim()}:{}),...(fx?{fx}:{})});go();showP(pid_,1);tgPay(pid_);return pid_}
 /* خاتىرىنىڭ چېسلاسىنى تۈزىتىش (سېتىش چېكى، پۇل تاپشۇرۇش، قايتۇرۇش) */
 const okDate=d=>/^\d{4}-\d{2}-\d{2}$/.test(d||"")?d:today();
 /* بىر نېسى چېكى زەنجىرىدە كۆپ سېتىش/پۇل بولسا، قايسىسىنىڭ چېسلاسىنى تۈزىتىشنى تاللىتىدۇ */
@@ -2475,6 +2502,34 @@ async function editPNote(id){
   const P0=S.payments.find(x=>x.id===id);if(!P0)return;
   const f=await form("چەككە ئىزاھات",[{n:"w",l:"ئىزاھات (چەكتە كۆرۈنىدۇ)",v:P0.note||"",ta:1}],"ساقلاش");
   if(!f)return;P0.note=String(f.w||"").trim();if(!P0.note)delete P0.note;go();showP(P0.id)}
+/* ---------- سېرىيە نومۇرى (seri no): ھەر سېتىلغان تاۋارغا ئىختىيارى، كېيىن قوشۇش/تۈزىتىش/ئۆچۈرۈش mumkin ---------- */
+let SQ="";
+async function cSN(i){const s=cart[i];if(!s)return;
+  const f=await form("سېرىيە نومۇرى · "+pname(s.pid),[{n:"v",l:"سېرىيە نومۇرى (بىر نەچچە بولسا پەش بىلەن ئايرىڭ، بوش قالسا ئۆچىدۇ)",v:s.sn||"",ltr:1}],"ساقلاش");
+  if(!f)return;const v=String(f.v||"").trim();if(v)s.sn=v;else delete s.sn;render()}
+async function editSN(id,rid){const x=S.sales.find(y=>y.id===id);if(!x)return;
+  const f=await form("سېرىيە نومۇرى · "+pname(x.pid),[{n:"v",l:"سېرىيە نومۇرى (بوش قالسا ئۆچىدۇ)",v:x.sn||"",ltr:1}],"ساقلاش");
+  if(!f)return;const v=String(f.v||"").trim();if(v)x.sn=v;else delete x.sn;go();if(rid)showR(rid)}
+async function editRSN(id){const R0=S.receipts.find(x=>x.id===id);if(!R0)return;const R=rRoot(R0);
+  const L=rFam(R).flatMap(m=>S.sales.filter(x=>x.rid===m.id));if(!L.length)return;
+  const f=await form("سېرىيە نومۇرى · "+rNo(R),L.map(x=>({n:"s_"+x.id,l:pname(x.pid)+" × "+fmtN(x.qty),v:x.sn||"",ltr:1})),"ساقلاش");
+  if(!f)return;L.forEach(x=>{const v=String(f["s_"+x.id]||"").trim();if(v)x.sn=v;else delete x.sn});go();showR(R.id)}
+function fislerPage(){
+  const by={};S.receipts.forEach(r=>{(by[r.date||"—"]=by[r.date||"—"]||[]).push(r)});
+  const days=Object.keys(by).sort().reverse();
+  if(!days.length)return `<div class="empty">تېخى چەك يوق.</div>`;
+  const row=r=>{const c=r.cid?cname(r.cid):"";return `<div class="row" style="justify-content:space-between;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--line)"><div style="min-width:0"><b dir="ltr">${rNo(r)}</b> <span class="foot" dir="auto">${esc(c||"—")} · ${esc(r.time||"")}</span></div><div class="row" style="gap:8px;flex:none"><b>${fmt(r.total)}</b><button class="btn s g" onclick="showR('${rRoot(r).id}')">چەك</button></div></div>`};
+  return `<div class="foot" style="margin:0 2px 8px">ھەر كۈننىڭ چەكلىرى ئايرىم بولىدۇ. كۈننى بېسىپ ئېچىڭ، چەكنى بېسىپ كۆرۈڭ، تۈزىتىڭ ياكى بىكار قىلىڭ.</div>`+days.map((d,i)=>{const L=by[d].slice().sort((a,b)=>rDT(b).localeCompare(rDT(a))),tot=L.reduce((a,r)=>a+num(r.total),0);
+    return `<details class="card" style="padding:10px 12px;margin:0 0 8px"${i===0?" open":""}><summary style="cursor:pointer;display:flex;justify-content:space-between;gap:8px;font-weight:700"><span dir="ltr">${fD(d)}</span><span>${L.length} چەك · ${fmt(tot)}</span></summary>${L.map(row).join("")}</details>`}).join("")}
+function seriPage(){
+  const q=SQ.trim().toLowerCase(),rows=S.sales.filter(x=>num(x.qty)>0&&x.rid&&!x.ret);
+  const hit=q?rows.filter(x=>x.sn&&String(x.sn).toLowerCase().includes(q)):[];
+  const blank=rows.filter(x=>!x.sn).sort((a,b)=>String(b.date||"").localeCompare(String(a.date||""))).slice(0,30);
+  const item=x=>{const r=S.receipts.find(y=>y.id===x.rid),c=(x.cid||(r&&r.cid))?cname(x.cid||r.cid):"";
+    return `<div class="card" style="padding:10px 12px;margin:0 0 8px"><div class="row" style="justify-content:space-between;gap:8px;align-items:center"><div style="min-width:0"><b dir="auto">${esc(pname(x.pid))}</b><div class="foot" style="margin:2px 0" dir="auto">${esc(c||"—")} · ${fD(x.date)}${r?" · "+rNo(r):""}</div>${x.sn?`<div dir="ltr" style="text-align:start;font-weight:600">SN: ${esc(x.sn)}</div>`:""}</div><div class="row" style="gap:6px;flex:none">${r?`<button class="btn s g" onclick="showR('${rRoot(r).id}')">چەك</button>`:""}<button class="x e" aria-label="تۈزىتىش" onclick="editSN('${x.id}')">✎</button></div></div></div>`};
+  return `<div class="card"><div class="foot" style="margin-bottom:8px">سېرىيە نومۇرىنى يېزىپ، ئۇ قايسى مۇشتەرىگە ساتقانلىقىنى تېپىڭ.</div><input dir="ltr" placeholder="SN ..." value="${esc(SQ)}" oninput="SQ=this.value;clearTimeout(window._sqT);window._sqT=setTimeout(()=>{const el=document.activeElement,st=el&&el.selectionStart;render();const i=document.querySelector('#view input');if(i){i.focus();try{i.setSelectionRange(st,st)}catch(e){}}},350)"></div>
+  ${q?`<h3 style="margin:14px 2px 8px">تېپىلغىنى: ${hit.length}</h3>${hit.length?hit.map(item).join(""):`<div class="empty">بۇ نومۇر تېپىلمىدى.</div>`}`:""}
+  <h3 style="margin:14px 2px 4px">سېرىيە نومۇرى يېزىلمىغان ساتقانلار</h3><div class="foot" style="margin:0 2px 8px">✎ نى بېسىپ نومۇرىنى كېيىن قوشسىڭىز بولىدۇ (ئاخىرقى 30).</div>${blank.length?blank.map(item).join(""):`<div class="empty">ھەممىسىگە يېزىلغان.</div>`}`}
 async function editRNote(id){
   const R0=S.receipts.find(x=>x.id===id);if(!R0)return;const R=rRoot(R0);
   const f=await form("چەككە ئىزاھات",[{n:"w",l:"ئىزاھات (چەكتە كۆرۈنىدۇ)",v:R.note||"",ta:1}],"ساقلاش");
@@ -2594,12 +2649,17 @@ const THEMES=[
  {k:"portaqal",l:"پورتاقال",acc:"#ff9f45",acc2:"#f0761a",rgb:"255,159,69",ink:"#2a1403",soft:"rgba(255,159,69,.15)",grad:"linear-gradient(135deg,#ffb15f 0%,#fa8c30 50%,#ee7318 100%)"},
  {k:"altun",l:"ئالتۇن",acc:"#f5c451",acc2:"#d99a1e",rgb:"245,196,81",ink:"#2a1f03",soft:"rgba(245,196,81,.16)",grad:"linear-gradient(135deg,#ffd56a 0%,#f3bd3f 50%,#dca022 100%)"}
 ];
-function curTheme(){return THEMES.find(t=>t.k===S.theme)||THEMES[0]}
+function isLight(){return document.documentElement.classList.contains("lt")}
+function curTheme(){return THEMES.find(t=>t.k===S.theme)||THEMES.find(t=>t.k==="kok"&&isLight())||THEMES[0]}
 function applyTheme(){const t=curTheme(),st=document.documentElement.style;
+  if(isLight()){const h=t.acc2.replace("#",""),r=parseInt(h.slice(0,2),16),g=parseInt(h.slice(2,4),16),b=parseInt(h.slice(4,6),16);
+    st.setProperty("--acc",t.acc2);st.setProperty("--acc2",t.acc2);st.setProperty("--accrgb",r+","+g+","+b);
+    st.setProperty("--accink","#fff");st.setProperty("--accsoft","rgba("+r+","+g+","+b+",.10)");st.setProperty("--accgrad","linear-gradient(135deg,"+t.acc2+","+t.acc2+")");return}
   st.setProperty("--acc",t.acc);st.setProperty("--acc2",t.acc2);st.setProperty("--accrgb",t.rgb);
   st.setProperty("--accink",t.ink);st.setProperty("--accsoft",t.soft);st.setProperty("--accgrad",t.grad);}
+function setMode(m){try{localStorage.setItem("gelone-mode",m)}catch(e){}document.documentElement.classList.toggle("lt",m!=="dark");applyTheme();go();toast(m==="dark"?"قاراڭغۇ كۆرۈنۈش":"نۇرلۇق كۆرۈنۈش")}
 function setTheme(k){S.theme=k;applyTheme();go();toast("رەڭ ئۆزگەرتىلدى")}
-function themeCard(){return `<div class="card"><h2>ئەپنىڭ رەڭگى</h2><div class="foot" style="margin-bottom:10px">دۇكاننىڭ ئاساسىي رەڭگىنى تاللاڭ. ھەممە تېلېفونغا ئورتاق.</div>
+function themeCard(){return `<div class="card"><h2>كۆرۈنۈش</h2><div class="seg" style="margin-bottom:14px"><button class="${isLight()?"on":""}" onclick="setMode('light')">نۇرلۇق</button><button class="${isLight()?"":"on"}" onclick="setMode('dark')">قاراڭغۇ</button></div><h2>ئەپنىڭ رەڭگى</h2><div class="foot" style="margin-bottom:10px">دۇكاننىڭ ئاساسىي رەڭگىنى تاللاڭ. ھەممە تېلېفونغا ئورتاق.</div>
   <div class="cpkrow">${THEMES.map(t=>`<button class="cpk${curTheme().k===t.k?" on":""}" onclick="setTheme('${t.k}')" title="${t.l}" aria-label="${t.l}"><i style="background:${t.grad}"></i><small>${t.l}</small></button>`).join("")}</div></div>`}
 function FS(){try{return parseFloat(localStorage.getItem(KEY+"-fs"))||1.15}catch(e){return 1.15}}
 function setFS(v){try{localStorage.setItem(KEY+"-fs",String(v))}catch(e){}document.documentElement.style.setProperty("--z",v);render()}
@@ -3090,12 +3150,20 @@ const SIPF=()=>SB_URL+"/functions/v1/siparis-bot",SIPH=()=>({apikey:SB_KEY,Autho
 let SIP=null,SIPERR="",SIPSHOW=false;
 async function sipLoad(){try{const r=await fetch(SB_URL+"/rest/v1/siparis_bekleyen?select=*&order=created_at.desc&limit=100",{headers:SIPH()});if(!r.ok)throw new Error(r.status);SIP=await r.json();SIPERR=""}catch(e){SIPERR="ئۇلىنىش يوق ("+e.message+")"}if(tab==="siparis")render()}
 async function sipPatch(id,o){const r=await fetch(SB_URL+"/rest/v1/siparis_bekleyen?id=eq."+id,{method:"PATCH",headers:{...SIPH(),Prefer:"return=minimal"},body:JSON.stringify(o)});if(!r.ok)throw new Error(r.status)}
+const sipIsPay=o=>!!(o&&Array.isArray(o.lines)&&o.lines[0]&&o.lines[0].kind==="pay");
+async function sipPayOk(id){const o=sipO(id);if(!o||!sipIsPay(o))return;if(!S.customers.some(x=>x.id===o.cid)){await note("مۇشتەرى تېپىلمىدى");return}const l=o.lines[0],n=S.payments.length;
+  await payC(o.cid,null,{a:num(l.price),cur:l.cur==="uzs"?"uzs":"usd",w:String(o.note||"").replace(/^👷\s*/,"")});
+  if(S.payments.length>n){try{await sipPatch(id,{status:"onaylandi",decided_at:new Date().toISOString()});o.status="onaylandi"}catch(e){}SIP=null;render()}}
 const sipO=id=>(SIP||[]).find(x=>x.id===id);
 const sipTot=o=>r2((o.lines||[]).reduce((a,l)=>a+(num(l.price)>0?num(l.price)*num(l.qty):0),0));
 function siparisPage(){
   if(SIP===null&&!SIPERR)sipLoad();
   const pend=(SIP||[]).filter(o=>o.status==="bekliyor"),done=(SIP||[]).filter(o=>o.status!=="bekliyor");
-  const card=o=>{const miss=(o.lines||[]).filter(l=>!(num(l.price)>0)).length,d=new Date(o.created_at);const t=isNaN(d)?"":fD(loc(d).slice(0,10))+" "+loc(d).slice(11,16);
+  const card=o=>{if(sipIsPay(o)){const l=o.lines[0],d=new Date(o.created_at),t=isNaN(d)?"":fD(loc(d).slice(0,10))+" "+loc(d).slice(11,16);
+    return `<div class="card" style="margin:8px 0;padding:12px"><div style="display:flex;justify-content:space-between;gap:8px"><b dir="auto">💰 ${esc(o.cname||"")}</b><span style="font-size:12px;opacity:.7">${t}</span></div>
+    <div style="margin:6px 0"><b>${l.cur==="uzs"?fmtN(num(l.price))+" سوم":fmt(num(l.price))}</b></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">${o.status==="bekliyor"?`<button class="btn" onclick="sipPayOk('${o.id}')">✅ قوبۇل قىلىش</button><button class="btn g" onclick="sipDel('${o.id}')">ئۆچۈرۈش</button>`:`<span style="font-size:12px">${o.status==="onaylandi"?"✅":"❌"} <button class="btn g" onclick="sipDel('${o.id}')">ئۆچۈرۈش</button></span>`}</div>${o.note?`<div class="fn" dir="auto">${esc(o.note)}</div>`:""}</div>`}
+    const miss=(o.lines||[]).filter(l=>!(num(l.price)>0)).length,d=new Date(o.created_at);const t=isNaN(d)?"":fD(loc(d).slice(0,10))+" "+loc(d).slice(11,16);
     return `<div class="card" style="margin:8px 0;padding:12px"><div style="display:flex;justify-content:space-between;gap:8px"><b dir="auto">${esc(o.cname||"")}</b><span style="font-size:12px;opacity:.7">${t}</span></div>
     <div style="margin:6px 0;font-size:13px" dir="ltr">${(o.lines||[]).map(l=>`${esc(l.name)} ×${fmtN(l.qty)}${num(l.price)>0?" @"+fmtN(l.price):" — ?"}`).join("<br>")}</div>
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>${fmt(sipTot(o))}</b>${miss?`<span style="color:#c9382e;font-size:12px">باھاسى يوق: ${miss}</span>`:""}
@@ -3106,7 +3174,7 @@ function siparisPage(){
   ${SIP!==null&&!pend.length?`<div class="card" style="padding:12px">ھازىر كۈتۈۋاتقان بۇيرۇتما يوق</div>`:pend.map(card).join("")}
   ${done.length?`<h3 style="margin:16px 0 4px">بۇرۇنقىلار</h3>`+done.map(card).join(""):""}`}
 async function sipDel(id){if(!await ask("بۇ بۇيرۇتما خاتىرىسى ئۆچۈرۈلسۇنمۇ؟","ئۆچۈر",true))return;try{const r=await fetch(SB_URL+"/rest/v1/siparis_bekleyen?id=eq."+id,{method:"DELETE",headers:SIPH()});if(!r.ok)throw 0;SIP=SIP.filter(x=>x.id!==id);render()}catch(e){await note("ئۆچۈرۈلمىدى")}}
-function sipOpen(id){const o=sipO(id);if(!o)return;
+function sipOpen(id){const o=sipO(id);if(!o||sipIsPay(o))return;
   const rows=(o.lines||[]).map((l,i)=>`<div style="display:grid;grid-template-columns:minmax(0,1fr) 104px 70px 32px;gap:6px;align-items:center;margin:6px 0" dir="ltr"><span style="font-size:13px">${esc(l.name)}${l.pid?"":" ⚠"}</span>
    <span style="display:flex;align-items:center;gap:2px"><button class="btn g" style="padding:4px 8px" onclick="sipQ(${i},-1)">−</button><input type="number" inputmode="decimal" id="sq${i}" value="${num(l.qty)}" min="0" step="1" style="width:100%;min-width:0;text-align:center;-moz-appearance:textfield;appearance:textfield;padding:6px 2px"><button class="btn g" style="padding:4px 8px" onclick="sipQ(${i},1)">+</button></span><input type="number" inputmode="decimal" id="sp${i}" value="${num(l.price)>0?num(l.price):""}" placeholder="$" step="any" style="width:100%"><button class="btn g" onclick="document.getElementById('sq${i}').value=0">✕</button></div>`).join("");
   dlgOpen(`<h3 dir="auto">${esc(o.cname||"")}</h3><div style="font-size:11px;opacity:.7;display:grid;grid-template-columns:minmax(0,1fr) 104px 70px 32px;gap:6px" dir="ltr"><span>Mahsulot</span><span>Soni</span><span>Narxi $</span><span></span></div>${rows}
@@ -4059,7 +4127,7 @@ function authCheck(final){
 function lockOpen(mode){LK.on=true;LK.mode=mode;LK.uid="";LK.pin="";LK.err="";if(mode==="pick"&&USERS().length===1)LK.uid=USERS()[0].id;
   document.body.classList.add("locked");lockDraw()}
 function lockNow(){CUR=null;try{localStorage.removeItem(KEY+"-cu")}catch(e){}closeMenu();if(dlgRes)dlgClose(null);$("#modal").classList.remove("on");lockOpen("pick");render()}
-const APP_VER="6.67";
+const APP_VER="6.73";
 const verNum=v=>String(v).split(".").reduce((a,x)=>a*1000+(+x||0),0);
 /* iPhone كونا نەشرىنى ساقلاپ قالمىسۇن: يېڭى نەشىر بولسا ئۆزى يېڭىلىنىدۇ */
 function chkUpd(){

@@ -98,7 +98,8 @@ const SHORT=["Gaz qozon · qora","Gaz qozon · oq","Gaz 40 kW","Elektr qozon","P
 const API="https://dluviisjgpnbxmzbqwzw.supabase.co/functions/v1/siparis-bot";
 const tg=window.Telegram&&Telegram.WebApp;const init=tg&&tg.initData||"";
 if(tg){try{tg.ready();tg.expand();tg.setHeaderColor("#0a1a2f");tg.setBackgroundColor("#f2f5f9")}catch(e){}}
-let staffCid=null,staff=null;let prices=null; // name -> price|null ; null obyekt = demo
+let staffCid=null,staff=null;const T=(uz,ug)=>staffCid?ug:uz; // xodim ekrani: Uyg'urcha
+let prices=null; // name -> price|null ; null obyekt = demo
 const q={};
 const fmt=n=>String(Math.round(n*100)/100).replace(/\B(?=(\d{3})+(?!\d))/g," ")+" $";
 const $=id=>document.getElementById(id);
@@ -114,7 +115,7 @@ function upd(){
   for(const k in q){const c=q[k];if(c>0){n+=c;const [g,i]=k.split("_");const p=priceOf(+g,+i);if(p==null)u++;else t+=p*c}}
   G.forEach((g,gi)=>g.items.forEach((_,ii)=>{const k=gi+"_"+ii;$("q"+k).textContent=q[k]||0;$("r"+k).classList.toggle("on",(q[k]||0)>0)}));
   $("bar").classList.toggle("hide",!n);
-  $("cnt").textContent=n+" dona"+(u?" · "+u+" ta narxi so'raladi":"");
+  $("cnt").textContent=staffCid?(n+" دانە"+(u?" · "+u+" دانىنىڭ باھاسى يوق":"")):(n+" dona"+(u?" · "+u+" ta narxi so'raladi":""));
   $("sum").textContent=fmt(t);
   return {n,t,u};
 }
@@ -128,19 +129,19 @@ const sheet=$("sheet"),box=$("box");
 sheet.addEventListener("click",e=>{if(e.target===sheet)sheet.hidden=true});
 $("open").onclick=()=>{
   const s=upd();
-  const lines=Object.keys(q).filter(k=>q[k]>0).map(k=>{const [g,i]=k.split("_");const p=priceOf(+g,+i);return `<div class="ln"><span>${nm(+g,+i)} × ${q[k]}<small>${p==null?"narx so'raladi":fmt(p)+" / dona"}</small></span><b>${p==null?"—":fmt(p*q[k])}</b></div>`}).join("");
-  box.innerHTML=`<h3>Buyurtmangiz</h3>${lines}<div class="tot"><span>Jami</span><span>${fmt(s.t)}</span></div>${s.u?`<div class="note">Narxi ko'rsatilmagan mahsulotlar uchun narxni siz bilan kelishamiz.</div>`:""}<textarea id="cm" placeholder="Izoh (manzil, vaqt...)"></textarea><div class="note">Buyurtma tasdiqlangandan keyin kuchga kiradi.</div><div class="acts"><button class="b1" id="back">Orqaga</button><button class="b2" id="send">Yuborish</button></div>`;
+  const lines=Object.keys(q).filter(k=>q[k]>0).map(k=>{const [g,i]=k.split("_");const p=priceOf(+g,+i);return `<div class="ln"><span>${nm(+g,+i)} × ${q[k]}<small>${p==null?T("narx so'raladi","باھاسى يوق"):fmt(p)+T(" / dona"," / دانە")}</small></span><b>${p==null?"—":fmt(p*q[k])}</b></div>`}).join("");
+  box.innerHTML=`<h3>${T("Buyurtmangiz","بۇيرۇتما")}</h3>${lines}<div class="tot"><span>${T("Jami","جەمئىي")}</span><span>${fmt(s.t)}</span></div>${s.u?`<div class="note">${T("Narxi ko'rsatilmagan mahsulotlar uchun narxni siz bilan kelishamiz.","باھاسى يوق تاۋارلارنىڭ باھاسىنى ئېگىسى بەلگىلەيدۇ.")}</div>`:""}<textarea id="cm" placeholder="${T("Izoh (manzil, vaqt...)","ئىزاھات (ئىختىيارى)")}"></textarea><div class="note">${T("Buyurtma tasdiqlangandan keyin kuchga kiradi.","ئېگىسى تەستىقلىغاندىن كېيىن كۈچكە كىرىدۇ.")}</div><div class="acts"><button class="b1" id="back">${T("Orqaga","قايتىش")}</button><button class="b2" id="send">${T("Yuborish","ئەۋەتىش")}</button></div>`;
   sheet.hidden=false;
   $("back").onclick=()=>sheet.hidden=true;
   $("send").onclick=async()=>{
-    const btn=$("send");btn.disabled=true;btn.textContent="Yuborilmoqda...";
+    const btn=$("send");btn.disabled=true;btn.textContent=T("Yuborilmoqda...","ئەۋەتىلىۋاتىدۇ...");
     const ls=Object.keys(q).filter(k=>q[k]>0).map(k=>{const [g,i]=k.split("_");return {name:nm(+g,+i),qty:q[k]}});
     let ok=false;
     if(init){try{const r=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"order",initData:init,lines:ls,note:$("cm").value,cid:staffCid||undefined})});const j=await r.json();ok=!!j.ok}catch(_){}}
     else ok=true; // namuna
-    if(!ok){btn.disabled=false;btn.textContent="Yuborish";alert("Yuborib bo'lmadi. Qayta urinib ko'ring.");return}
+    if(!ok){btn.disabled=false;btn.textContent=T("Yuborish","ئەۋەتىش");alert(T("Yuborib bo'lmadi. Qayta urinib ko'ring.","ئەۋەتكىلى بولمىدى. قايتا سىناپ بېقىڭ."));return}
     try{tg&&tg.HapticFeedback.notificationOccurred("success")}catch(_){}
-    box.innerHTML=`<div class="done"><div class="ck">✓</div><h3>Buyurtma yuborildi</h3><p class="note">Tasdiqlanishini kuting. Tasdiqlansa, Telegram orqali xabar keladi.${init?"":" (Namuna: hech narsa yuborilmadi.)"}</p><div class="acts"><button class="b2" id="ok">Yopish</button></div></div>`;
+    box.innerHTML=`<div class="done"><div class="ck">✓</div><h3>${T("Buyurtma yuborildi","بۇيرۇتما ئەۋەتىلدى")}</h3><p class="note">${T("Tasdiqlanishini kuting. Tasdiqlansa, Telegram orqali xabar keladi.","ئېگىسىنىڭ تەستىقلىشىنى كۈتۈڭ. تەستىقلانسا، مۇشتەرىگە چەك بارىدۇ.")}${init?"":" (Namuna: hech narsa yuborilmadi.)"}</p><div class="acts"><button class="b2" id="ok">${T("Yopish","تاقاش")}</button></div></div>`;
     $("ok").onclick=()=>{sheet.hidden=true;for(const k in q)delete q[k];upd();if(tg&&init)tg.close()};
   };
 };
@@ -163,7 +164,7 @@ function stPick(mode){
 }
 async function stSale(c){
   staffCid=c.id;for(const k in q)delete q[k];
-  try{const j=await post({action:"staff_prices",cid:c.id});if(!j.ok)throw 0;prices=j.prices}catch(_){staffCid=null;alert("Aloqa yo'q");return}
+  try{const j=await post({action:"staff_prices",cid:c.id});if(!j.ok)throw 0;prices=j.prices}catch(_){staffCid=null;alert("ئۇلىنىش يوق");return}
   $("chips").hidden=false;build();upd();
   const bar=document.createElement("div");bar.className="sbar";bar.id="sBar";bar.innerHTML=`<span dir="auto">${esc(c.name)}</span><button class="sb" id="sBk">✕ ئۆزگەرتىش</button>`;
   const old=$("sBar");if(old)old.remove();$("chips").before(bar);$("sBk").onclick=()=>{bar.remove();stPick("sale")};
@@ -176,12 +177,12 @@ function stPay(c){
   $("cS").onclick=()=>{cur="uzs";$("cS").classList.add("on");$("cU").classList.remove("on")};
   $("sOk").onclick=async()=>{
     const a=Number(String($("sA").value).replace(/\s/g,"").replace(",","."));
-    if(!(a>0)){alert("Summani yozing");return}
+    if(!(a>0)){alert("سومىنى يېزىڭ");return}
     $("sOk").disabled=true;$("sOk").textContent="…";
     try{const j=await post({action:"pay",cid:c.id,amount:a,cur,note:$("sN").value});if(!j.ok)throw 0;
       try{tg&&tg.HapticFeedback.notificationOccurred("success")}catch(_){}
       stShow(`<div class="done"><div class="ck">✓</div><h3 dir="auto">${esc(c.name)}</h3><p class="note">${a} ${cur==="usd"?"$":"so'm"} — ساقلاندى. ئېگىسى تەستىقلايدۇ.</p><button class="sbig a" id="sH" style="padding:16px">ئاساسىي بەت</button></div>`);$("sH").onclick=staffHome}
-    catch(_){$("sOk").disabled=false;$("sOk").textContent="ساقلاش";alert("Yuborib bo'lmadi")}
+    catch(_){$("sOk").disabled=false;$("sOk").textContent="ساقلاش";alert("ئەۋەتكىلى بولمىدى")}
   };
 }
 async function start(){
