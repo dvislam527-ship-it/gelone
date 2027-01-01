@@ -964,7 +964,7 @@ html.lt .alert.info{background:#eef5fd;color:#174f8f;border-color:#cfe1f5}
 <script type="application/json" id="initdata"></script>
 <script type="application/json" id="seeddata"></script>
 <script>
-const TABS=[["panel","باش بەت"],["kasa","سېتىش"],["urun","تاۋارلار"],["sandoq","پۇل ساندۇقى"],["hesap","ھېساباتلىشىش"],["musteri","مۇشتەرى ۋە نېسى"],["alis","مال كىرگۈزۈش"],["gider","چىقىملار"],["islem","بارلىق خاتىرىلەر"],["rapor","دوكلاتلار"],["not","خاتىرە"],["siparis","بۇيرۇتمىلار"],["seri","سېرىيە نومۇرى"],["fisler","چەكلەر (كۈنى بويىچە)"],["o2","ئورتاق 2"],["ayar","تەڭشەكلەر"]];
+const TABS=[["panel","باش بەت"],["kasa","سېتىش"],["urun","تاۋارلار"],["sandoq","پۇل ساندۇقى"],["hesap","ھېساباتلىشىش"],["musteri","مۇشتەرى ۋە نېسى"],["alis","مال كىرگۈزۈش"],["gider","چىقىملار"],["islem","بارلىق خاتىرىلەر"],["rapor","دوكلاتلار"],["not","خاتىرە"],["siparis","بۇيرۇتمىلار"],["seri","سېرىيە نومۇرى"],["fisler","چەكلەر (كۈنى بويىچە)"],["ayar","تەڭشەكلەر"]];
 const SHOP_ID=window.SHOP_ID||"main",P2=SHOP_ID!=="main";
 const KEY=P2?"stok-ug-"+SHOP_ID:"stok-ug-v2";
 const blank=()=>({cur:"₺",shop:"",addr:"",phone:"",products:[],buys:[],sales:[],receipts:[],expenses:[],customers:[],payments:[],trash:[],services:[],ustas:[],seq:0,sseq:0,pseq:0,rates:{},o2ok:[],o2no:[],o2d:[]});
@@ -1152,9 +1152,9 @@ function render(){
   const mb=k=>{const t=TABS.find(x=>x[0]===k);return t?`<button class="${k===tab?"on":""}" onclick="setTab('${k}')">${svgI(TICON[k],22)}${t[1]}</button>`:""};
   $("#dw").innerHTML=`<h3>${esc(S.shop||"دۇكىنىم")}${st?`<small class="role">خىزمەتچى ھالىتى</small>`:""}</h3>`
     +`<div class="dwg">كۈندىلىك ئىشلار</div>`+["panel","kasa","urun","musteri"].map(mb).join("")
-    +(CAN("rep")?`<div class="dwg">باشقۇرۇش</div>`+(P2?["gider","islem"]:["gider","hesap","not","siparis","o2","islem","fisler","seri","rapor"]).map(mb).join(""):"")
+    +(CAN("rep")?`<div class="dwg">باشقۇرۇش</div>`+(P2?["gider","islem"]:["gider","hesap","not","siparis","islem","fisler","seri","rapor"]).map(mb).join(""):"")
     +`<div class="dwg"></div>`+mb("ayar");
-  $("#tabbar").innerHTML=[["panel","home","باش بەت"],["kasa","cart","سېتىش"],["urun","box","تاۋار"],["musteri","users","نېسى"],...(CAN("rep")&&!P2?[["not","note","Not"]]:[])].map(([k,i,l])=>`<button class="${k===tab?"on":""}" onclick="setTab('${k}')">${svgI(i,26)}${l}</button>`).join("");
+  $("#tabbar").innerHTML=[["panel","home","باش بەت"],["kasa","cart","سېتىش"],["urun","box","تاۋار"],["musteri","users","نېسى"],...(CAN("rep")&&!P2?[["not","note","خاتىرە"]]:[])].map(([k,i,l])=>`<button class="${k===tab?"on":""}" onclick="setTab('${k}')">${svgI(i,26)}${l}</button>`).join("");
   const f={panel,islem,kasa,urun,alis,gider,musteri,servis,sandoq,hesap,rapor,ayar,trash,not:notePage,siparis:siparisPage,seri:seriPage,fisler:fislerPage,o2:o2Page}[tab];
   const body=f();
   /* قايتا سىزىلغاندا تىزىملىكلەر ئورنىدا قالسۇن (iPhone دا سەكرەپ كەتمىسۇن) */
@@ -3426,7 +3426,7 @@ function o2Banner(){
   return n?`<button class="btn" style="width:100%;margin-bottom:12px;display:flex;justify-content:space-between" onclick="setTab('o2')"><span dir="ltr">🆕 Ortak 2: ${n} kayıt onay bekliyor</span><b>›</b></button>`:"";
 }
 {const p0=panel;panel=function(){return o2Banner()+p0()}}
-if(!P2){const pk=()=>{if(!CUR||document.hidden)return;o2Fetch().then(()=>{if(tab==="panel"||tab==="o2")render()})};setTimeout(pk,5000);setInterval(pk,180000)}
+/* Ortak 2 kaldırıldı (1 Oca 2027) */
 
 async function cashCount(){
   const CMc=cashMoves(),usd=r2(CMc.usd-CMc.pend.usd),som=Math.round(CMc.som-CMc.pend.som);
@@ -4127,7 +4127,7 @@ function authCheck(final){
 function lockOpen(mode){LK.on=true;LK.mode=mode;LK.uid="";LK.pin="";LK.err="";if(mode==="pick"&&USERS().length===1)LK.uid=USERS()[0].id;
   document.body.classList.add("locked");lockDraw()}
 function lockNow(){CUR=null;try{localStorage.removeItem(KEY+"-cu")}catch(e){}closeMenu();if(dlgRes)dlgClose(null);$("#modal").classList.remove("on");lockOpen("pick");render()}
-const APP_VER="6.73";
+const APP_VER="6.74";
 const verNum=v=>String(v).split(".").reduce((a,x)=>a*1000+(+x||0),0);
 /* iPhone كونا نەشرىنى ساقلاپ قالمىسۇن: يېڭى نەشىر بولسا ئۆزى يېڭىلىنىدۇ */
 function chkUpd(){
