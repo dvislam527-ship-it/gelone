@@ -833,7 +833,7 @@ html,body{overflow-x:hidden;max-width:100%;-webkit-text-size-adjust:100%;text-si
 .pill{transition:transform .12s ease}.pill:active{transform:scale(.97)}
 .uchip{transition:background .15s ease}.uchip:active{background:rgba(255,255,255,.1)}
 /* ================= نۇرلۇق كۆرۈنۈش · كۆك-ئاق (light layer, html.lt) ================= */
-html.lt{--bg:#f3f6fb;--g1:#eaf0f9;--g2:#f3f6fb;--panel:#fff;--panel2:#f3f6fb;--panel3:#e7edf6;--ink:#1b2533;--mute:#667487;--line:#e1e8f2;--accink:#fff;--bad:#d63b30;--badsoft:rgba(214,59,48,.09);--ok:#168a55;--oksoft:rgba(22,138,85,.09);--warn:#a36200;--warnsoft:rgba(163,98,0,.10);--info:#1f6fe0;--infosoft:rgba(31,111,224,.09);--dark:#1b2533;color-scheme:light}
+html.lt{--bg:#e2e9f3;--g1:#d6e0ee;--g2:#e2e9f3;--panel:#f4f7fc;--panel2:#e8eef7;--panel3:#d9e3f0;--ink:#1b2533;--mute:#56657a;--line:#c9d5e5;--accink:#fff;--bad:#d63b30;--badsoft:rgba(214,59,48,.09);--ok:#168a55;--oksoft:rgba(22,138,85,.09);--warn:#a36200;--warnsoft:rgba(163,98,0,.10);--info:#1f6fe0;--infosoft:rgba(31,111,224,.09);--dark:#1b2533;color-scheme:light}
 html.lt,html.lt body{background:var(--bg);color:var(--ink)}
 html.lt body{background-image:none}
 html.lt ::selection{background:var(--accsoft)}
@@ -4127,7 +4127,7 @@ function authCheck(final){
 function lockOpen(mode){LK.on=true;LK.mode=mode;LK.uid="";LK.pin="";LK.err="";if(mode==="pick"&&USERS().length===1)LK.uid=USERS()[0].id;
   document.body.classList.add("locked");lockDraw()}
 function lockNow(){CUR=null;try{localStorage.removeItem(KEY+"-cu")}catch(e){}closeMenu();if(dlgRes)dlgClose(null);$("#modal").classList.remove("on");lockOpen("pick");render()}
-const APP_VER="6.75";
+const APP_VER="6.76";
 const verNum=v=>String(v).split(".").reduce((a,x)=>a*1000+(+x||0),0);
 /* iPhone كونا نەشرىنى ساقلاپ قالمىسۇن: يېڭى نەشىر بولسا ئۆزى يېڭىلىنىدۇ */
 function chkUpd(){
