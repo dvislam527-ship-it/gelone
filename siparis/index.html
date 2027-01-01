@@ -73,6 +73,17 @@ textarea{width:100%;min-height:68px;border:1px solid var(--line);border-radius:1
 @keyframes pop{from{transform:scale(.2)}to{transform:scale(1)}}
 .err{padding:40px 22px;text-align:center}
 .demo{margin:12px 14px 0;padding:10px 14px;border-radius:14px;background:#fff4ec;color:#a4501b;font-size:13px}
+
+.st{direction:rtl;padding:14px;font-family:Manrope,system-ui,sans-serif}
+.st h2{margin:4px 0 12px;font-size:22px}
+.sbig{display:block;width:100%;margin:12px 0;padding:26px 16px;border:0;border-radius:20px;font:800 22px Manrope,system-ui,sans-serif;color:#fff;cursor:pointer}
+.sbig.a{background:linear-gradient(135deg,var(--flame),var(--flame2))}.sbig.b{background:#168a55}
+.sbig small{display:block;font-weight:500;font-size:14px;margin-top:4px;opacity:.9}
+.sb{border:0;background:none;color:var(--mut);font:600 15px Manrope,system-ui,sans-serif;padding:6px 0;cursor:pointer}
+.sf{width:100%;padding:14px;border:1px solid var(--line);border-radius:14px;font:600 17px Manrope,system-ui,sans-serif;background:var(--bg);color:var(--fg);margin:6px 0}
+.sc{display:block;width:100%;text-align:start;padding:14px;margin:6px 0;border:1px solid var(--line);border-radius:14px;background:var(--card);font:700 17px Manrope,system-ui,sans-serif;color:var(--fg);cursor:pointer}
+.sbar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;background:#eef2f8;border-radius:14px;margin:8px 14px 0;font-weight:700}
+.scur{display:flex;gap:8px;margin:8px 0}.scur button{flex:1;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);font:800 16px Manrope,system-ui,sans-serif;color:var(--fg)}.scur button.on{background:var(--fg);color:var(--bg)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <div class="hero"><svg class="flame" viewBox="0 0 46 56" aria-hidden="true"><defs><linearGradient id="fg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff3d2e"/><stop offset=".55" stop-color="#ff7a2b"/><stop offset="1" stop-color="#ffd166"/></linearGradient></defs><path d="M23 2c3 9 15 15 15 31a15 15 0 0 1-30 0c0-8 4-12 7-16 1 5 3 7 5 8-1-9 0-16 3-23z" fill="url(#fg)"/><path d="M23 31c5 5 8 8 8 13a8 8 0 0 1-16 0c0-4 3-6 5-9 1 2 2 3 3 4z" fill="#fff3" /></svg><div class="logo">G<i>E</i>LO<i>N</i>E<span class="hc"><svg class="cart" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.6"/><circle cx="18" cy="20" r="1.6"/><path d="M2 3h3l2.6 12.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.2L21 8H6"/></svg></span></div><div class="hi" id="hi">Buyurtma berish</div><div class="sub">Kotyol, tok par va boylerlar. Tanlang, yuboring, biz tasdiqlaymiz.</div><div class="tags"><span>🔥 Gaz</span><span>⚡ Elektr</span><span>Pechka (tok par)</span><span>Boyler</span></div></div>
@@ -87,7 +98,7 @@ const SHORT=["Gaz qozon · qora","Gaz qozon · oq","Gaz 40 kW","Elektr qozon","P
 const API="https://dluviisjgpnbxmzbqwzw.supabase.co/functions/v1/siparis-bot";
 const tg=window.Telegram&&Telegram.WebApp;const init=tg&&tg.initData||"";
 if(tg){try{tg.ready();tg.expand();tg.setHeaderColor("#0a1a2f");tg.setBackgroundColor("#f2f5f9")}catch(e){}}
-let prices=null; // name -> price|null ; null obyekt = demo
+let staffCid=null,staff=null;let prices=null; // name -> price|null ; null obyekt = demo
 const q={};
 const fmt=n=>String(Math.round(n*100)/100).replace(/\B(?=(\d{3})+(?!\d))/g," ")+" $";
 const $=id=>document.getElementById(id);
@@ -125,7 +136,7 @@ $("open").onclick=()=>{
     const btn=$("send");btn.disabled=true;btn.textContent="Yuborilmoqda...";
     const ls=Object.keys(q).filter(k=>q[k]>0).map(k=>{const [g,i]=k.split("_");return {name:nm(+g,+i),qty:q[k]}});
     let ok=false;
-    if(init){try{const r=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"order",initData:init,lines:ls,note:$("cm").value})});const j=await r.json();ok=!!j.ok}catch(_){}}
+    if(init){try{const r=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"order",initData:init,lines:ls,note:$("cm").value,cid:staffCid||undefined})});const j=await r.json();ok=!!j.ok}catch(_){}}
     else ok=true; // namuna
     if(!ok){btn.disabled=false;btn.textContent="Yuborish";alert("Yuborib bo'lmadi. Qayta urinib ko'ring.");return}
     try{tg&&tg.HapticFeedback.notificationOccurred("success")}catch(_){}
@@ -133,12 +144,53 @@ $("open").onclick=()=>{
     $("ok").onclick=()=>{sheet.hidden=true;for(const k in q)delete q[k];upd();if(tg&&init)tg.close()};
   };
 };
+
+/* ---- Xodim (ISMET) ekrani: Satish / Pul oldim. Hammasi tasdiqlash ro'yxatiga tushadi ---- */
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const post=async o=>{const r=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:init,...o})});return r.json()};
+function stShow(html){$("chips").innerHTML="";$("chips").hidden=true;$("bar").classList.add("hide");$("list").innerHTML='<div class="st">'+html+'</div>';window.scrollTo(0,0)}
+function staffHome(){
+  staffCid=null;
+  stShow(`<h2>ئىش تاللاڭ</h2><button class="sbig a" id="sS">سېتىش<small>مۇشتەرى، تاۋار، سان</small></button><button class="sbig b" id="sP">پۇل ئالدىم<small>كىمدىن قانچە پۇل</small></button>`);
+  $("sS").onclick=()=>stPick("sale");$("sP").onclick=()=>stPick("pay");
+}
+function stPick(mode){
+  const L=staff.customers;
+  stShow(`<button class="sb" id="sB">← قايتىش</button><h2>${mode==="sale"?"سېتىش":"پۇل ئالدىم"} · مۇشتەرى تاللاڭ</h2><input class="sf" id="sQ" placeholder="ئىسىم يېزىڭ…" autocomplete="off"><div id="sL"></div>`);
+  const draw=()=>{const t=$("sQ").value.trim().toLowerCase();$("sL").innerHTML=L.filter(c=>!t||c.name.toLowerCase().includes(t)).slice(0,60).map(c=>`<button class="sc" data-c="${esc(c.id)}" dir="auto">${esc(c.name)}</button>`).join("")||'<p class="note">تېپىلمىدى</p>'};
+  draw();$("sQ").oninput=draw;$("sB").onclick=staffHome;
+  $("sL").onclick=e=>{const b=e.target.closest("button[data-c]");if(!b)return;const c=L.find(x=>x.id===b.dataset.c);mode==="sale"?stSale(c):stPay(c)};
+}
+async function stSale(c){
+  staffCid=c.id;for(const k in q)delete q[k];
+  try{const j=await post({action:"staff_prices",cid:c.id});if(!j.ok)throw 0;prices=j.prices}catch(_){staffCid=null;alert("Aloqa yo'q");return}
+  $("chips").hidden=false;build();upd();
+  const bar=document.createElement("div");bar.className="sbar";bar.id="sBar";bar.innerHTML=`<span dir="auto">${esc(c.name)}</span><button class="sb" id="sBk">✕ ئۆزگەرتىش</button>`;
+  const old=$("sBar");if(old)old.remove();$("chips").before(bar);$("sBk").onclick=()=>{bar.remove();stPick("sale")};
+}
+function stPay(c){
+  let cur="usd";
+  stShow(`<button class="sb" id="sB">← قايتىش</button><h2 dir="auto">${esc(c.name)}</h2><div class="scur"><button id="cU" class="on">$ دوللار</button><button id="cS">سوم</button></div><input class="sf" id="sA" inputmode="decimal" placeholder="قانچە پۇل ئالدىڭىز؟" dir="ltr"><input class="sf" id="sN" placeholder="ئىزاھات (ئىختىيارى)"><button class="sbig b" id="sOk" style="padding:18px">ساقلاش</button>`);
+  $("sB").onclick=()=>stPick("pay");
+  $("cU").onclick=()=>{cur="usd";$("cU").classList.add("on");$("cS").classList.remove("on")};
+  $("cS").onclick=()=>{cur="uzs";$("cS").classList.add("on");$("cU").classList.remove("on")};
+  $("sOk").onclick=async()=>{
+    const a=Number(String($("sA").value).replace(/\s/g,"").replace(",","."));
+    if(!(a>0)){alert("Summani yozing");return}
+    $("sOk").disabled=true;$("sOk").textContent="…";
+    try{const j=await post({action:"pay",cid:c.id,amount:a,cur,note:$("sN").value});if(!j.ok)throw 0;
+      try{tg&&tg.HapticFeedback.notificationOccurred("success")}catch(_){}
+      stShow(`<div class="done"><div class="ck">✓</div><h3 dir="auto">${esc(c.name)}</h3><p class="note">${a} ${cur==="usd"?"$":"so'm"} — ساقلاندى. ئېگىسى تەستىقلايدۇ.</p><button class="sbig a" id="sH" style="padding:16px">ئاساسىي بەت</button></div>`);$("sH").onclick=staffHome}
+    catch(_){$("sOk").disabled=false;$("sOk").textContent="ساقلاش";alert("Yuborib bo'lmadi")}
+  };
+}
 async function start(){
   if(init){
     try{
       const r=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"catalog",initData:init})});
       const j=await r.json();
       if(!j.ok){$("list").innerHTML=`<div class="err"><h3>Kirish cheklangan</h3><p>Raqamingiz ro'yxatda topilmadi. Botda /start bosing va raqamingizni yuboring.</p></div>`;return}
+      if(j.staff){staff=j;$("hi").textContent="Salom, "+j.name+"!";staffHome();return}
       prices=j.prices;$("hi").textContent="Salom, "+j.name+"!";
     }catch(_){$("list").innerHTML=`<div class="err"><h3>Aloqa yo'q</h3><p>Internetni tekshirib, qayta oching.</p></div>`;return}
   }else{$("demo").hidden=false}
