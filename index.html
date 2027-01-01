@@ -8,7 +8,7 @@
 
 <title>ئامبار ۋە سېتىش</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;500;600;700&family=Noto+Sans:wght@400;500;600;700&display=swap">
-<script>try{if(localStorage.getItem("gelone-mode")!=="dark")document.documentElement.classList.add("lt")}catch(e){document.documentElement.classList.add("lt")}</script>
+<script>try{if(localStorage.getItem("gelone-mode")==="light")document.documentElement.classList.add("lt")}catch(e){}</script>
 <style>
 :root{--bg:#eef2f5;--g1:#e6eef3;--g2:#c9d7e0;--panel:#fff;--panel2:#f2f6f9;--ink:#1c2630;--mute:#6a7a86;--line:#e2e8ed;--acc:#1677b8;--accink:#fff;--bad:#c9382e;--ok:#1d8a55;--warn:#9a6200;--dark:#252d35;color-scheme:light;box-sizing:border-box}
 html{background:var(--bg)}
@@ -4127,7 +4127,7 @@ function authCheck(final){
 function lockOpen(mode){LK.on=true;LK.mode=mode;LK.uid="";LK.pin="";LK.err="";if(mode==="pick"&&USERS().length===1)LK.uid=USERS()[0].id;
   document.body.classList.add("locked");lockDraw()}
 function lockNow(){CUR=null;try{localStorage.removeItem(KEY+"-cu")}catch(e){}closeMenu();if(dlgRes)dlgClose(null);$("#modal").classList.remove("on");lockOpen("pick");render()}
-const APP_VER="6.72";
+const APP_VER="6.73";
 const verNum=v=>String(v).split(".").reduce((a,x)=>a*1000+(+x||0),0);
 /* iPhone كونا نەشرىنى ساقلاپ قالمىسۇن: يېڭى نەشىر بولسا ئۆزى يېڭىلىنىدۇ */
 function chkUpd(){
