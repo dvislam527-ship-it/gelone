@@ -837,6 +837,7 @@ html.lt{--bg:#b3bfd0;--g1:#a4b2c6;--g2:#b3bfd0;--panel:#d6deea;--panel2:#c3cedd;
 html.lt,html.lt body{background:var(--bg);color:var(--ink)}
 html.lt body{background-image:none}
 html.lt ::selection{background:var(--accsoft)}
+html.lt [style*="#e0a050"],html.lt #msg,html.lt #msg *{color:#7a3f00!important;font-weight:600}
 html.lt .bar{background:rgba(255,255,255,.94);border-bottom:1px solid var(--line);backdrop-filter:blur(12px)}
 html.lt .tabbar{background:rgba(255,255,255,.97);border-top:1px solid var(--line);box-shadow:0 -6px 24px -14px rgba(20,40,80,.25)}
 html.lt .tabbar button{color:#6b7a8d}html.lt .tabbar button.on{color:var(--acc)}
@@ -4127,7 +4128,7 @@ function authCheck(final){
 function lockOpen(mode){LK.on=true;LK.mode=mode;LK.uid="";LK.pin="";LK.err="";if(mode==="pick"&&USERS().length===1)LK.uid=USERS()[0].id;
   document.body.classList.add("locked");lockDraw()}
 function lockNow(){CUR=null;try{localStorage.removeItem(KEY+"-cu")}catch(e){}closeMenu();if(dlgRes)dlgClose(null);$("#modal").classList.remove("on");lockOpen("pick");render()}
-const APP_VER="6.78";
+const APP_VER="6.79";
 const verNum=v=>String(v).split(".").reduce((a,x)=>a*1000+(+x||0),0);
 /* iPhone كونا نەشرىنى ساقلاپ قالمىسۇن: يېڭى نەشىر بولسا ئۆزى يېڭىلىنىدۇ */
 function chkUpd(){
