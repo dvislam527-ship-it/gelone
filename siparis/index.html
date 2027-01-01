@@ -84,6 +84,7 @@ textarea{width:100%;min-height:68px;border:1px solid var(--line);border-radius:1
 .sc{display:block;width:100%;text-align:start;padding:14px;margin:6px 0;border:1px solid var(--line);border-radius:14px;background:var(--card);font:700 17px Manrope,system-ui,sans-serif;color:var(--fg);cursor:pointer}
 .sbar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;background:#eef2f8;border-radius:14px;margin:8px 14px 0;font-weight:700}
 .nb{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin:8px 0}.nd{color:var(--mut);font-size:12px;direction:ltr;text-align:right}.nt{white-space:pre-wrap;margin:6px 0;font:600 16px Manrope,system-ui,sans-serif;word-break:break-word}.na{display:flex;gap:8px}.na button{flex:1;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:700 14px Manrope,system-ui,sans-serif}.na .dl{color:#c0392b}
+.mk{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.mk b{font-size:17px}.ms{font-size:13px;font-weight:700;padding:3px 9px;border-radius:99px;white-space:nowrap}.ms.w{background:#fff0d9;color:#8a5200}.ms.o{background:#dcf5ec;color:#0b6b50}.ms.r{background:#fde4e1;color:#a52a1d}.ml{direction:ltr;text-align:left;margin:6px 0;font-weight:600}.md{margin:18px 0 4px;font-size:15px;color:var(--mut);font-weight:800}.mq{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid var(--line);direction:ltr}
 .scur{display:flex;gap:8px;margin:8px 0}.scur button{flex:1;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);font:800 16px Manrope,system-ui,sans-serif;color:var(--fg)}.scur button.on{background:var(--fg);color:var(--bg)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
@@ -137,12 +138,12 @@ $("open").onclick=()=>{
   $("send").onclick=async()=>{
     const btn=$("send");btn.disabled=true;btn.textContent=T("Yuborilmoqda...","ئەۋەتىلىۋاتىدۇ...");
     const ls=Object.keys(q).filter(k=>q[k]>0).map(k=>{const [g,i]=k.split("_");return {name:nm(+g,+i),qty:q[k]}});
-    let ok=false;
-    if(init){try{const r=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"order",initData:init,lines:ls,note:$("cm").value,cid:staffCid||undefined})});const j=await r.json();ok=!!j.ok}catch(_){}}
+    let ok=false,rj={};
+    if(init){try{const r=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"order",initData:init,lines:ls,note:$("cm").value,cid:staffCid||undefined})});const j=await r.json();rj=j;ok=!!j.ok}catch(_){}}
     else ok=true; // namuna
     if(!ok){btn.disabled=false;btn.textContent=T("Yuborish","ئەۋەتىش");alert(T("Yuborib bo'lmadi. Qayta urinib ko'ring.","ئەۋەتكىلى بولمىدى. قايتا سىناپ بېقىڭ."));return}
     try{tg&&tg.HapticFeedback.notificationOccurred("success")}catch(_){}
-    box.innerHTML=`<div class="done"><div class="ck">✓</div><h3>${T("Buyurtma yuborildi","بۇيرۇتما ئەۋەتىلدى")}</h3><p class="note">${T("Tasdiqlanishini kuting. Tasdiqlansa, Telegram orqali xabar keladi.","ئېگىسىنىڭ تەستىقلىشىنى كۈتۈڭ. تەستىقلانسا، مۇشتەرىگە چەك بارىدۇ.")}${init?"":" (Namuna: hech narsa yuborilmadi.)"}</p><div class="acts"><button class="b2" id="ok">${T("Yopish","تاقاش")}</button></div></div>`;
+    box.innerHTML=`<div class="done"><div class="ck">✓</div><h3>${T("Buyurtma yuborildi","بۇيرۇتما ئەۋەتىلدى")}</h3><p class="note">${T("Tasdiqlanishini kuting. Tasdiqlansa, Telegram orqali xabar keladi.",whyT(rj)+"<br>ئېگىسى تەستىقلىغاندىن كېيىن دەپتەرگە كىرىدۇ.")}${init?"":" (Namuna: hech narsa yuborilmadi.)"}</p><div class="acts"><button class="b2" id="ok">${T("Yopish","تاقاش")}</button></div></div>`;
     $("ok").onclick=()=>{sheet.hidden=true;for(const k in q)delete q[k];upd();if(tg&&init)tg.close()};
   };
 };
@@ -153,8 +154,47 @@ const post=async o=>{const r=await fetch(API,{method:"POST",headers:{"Content-Ty
 function stShow(html){$("chips").innerHTML="";$("chips").hidden=true;$("bar").classList.add("hide");$("list").innerHTML='<div class="st">'+html+'</div>';window.scrollTo(0,0)}
 function staffHome(){
   staffCid=null;
-  stShow(`<h2>ئىش تاللاڭ</h2><button class="sbig a" id="sS">سېتىش<small>مۇشتەرى، تاۋار، سان</small></button><button class="sbig b" id="sP">پۇل ئالدىم<small>كىمدىن قانچە پۇل</small></button><button class="sbig" id="sD" style="background:#3b4a63">خاتىرە دەپتىرى<small>ئۆزىڭىز ئۈچۈن يېزىپ قويۇڭ</small></button>`);
-  $("sS").onclick=()=>stPick("sale");$("sP").onclick=()=>stPick("pay");$("sD").onclick=stNotes;
+  stShow(`<h2>ئىش تاللاڭ</h2><button class="sbig a" id="sS">سېتىش<small>مۇشتەرى، تاۋار، سان</small></button><button class="sbig b" id="sP">پۇل ئالدىم<small>كىمدىن قانچە پۇل</small></button><button class="sbig" id="sM" style="background:#1f6fb2">يازغانلىرىم<small>سېتىش ۋە ئالغان پۇللىرىڭىز</small></button><button class="sbig" id="sD" style="background:#3b4a63">خاتىرە دەپتىرى<small>ئۆزىڭىز ئۈچۈن يېزىپ قويۇڭ</small></button>`);
+  $("sS").onclick=()=>stPick("sale");$("sP").onclick=()=>stPick("pay");$("sD").onclick=stNotes;$("sM").onclick=stMine;
+}
+/* ---- Chek mijozga ketdimi? ---- */
+const whyT=j=>j.delivered?"✅ چەك مۇشتەرىگە ئەۋەتىلدى.":j.why==="nobot"?"⚠️ چەك مۇشتەرىگە بارمىدى: مۇشتەرى botنى ئاچمىغان. ئۇنىڭغا @gelone_uz_bot نى ئاچقۇزۇپ، تېلېفون نومۇرىنى ئەۋەتكۈزۈڭ.":j.why==="noprice"?"⏳ باھاسى يوق تاۋار بار. ئېگىسى باھاسىنى يازغاندىن كېيىن چەك بارىدۇ.":j.why==="test"?"🧪 سىناق: مۇشتەرىگە ئەۋەتىلمىدى.":"⚠️ چەك مۇشتەرىگە بارمىدى.";
+/* ---- Yozganlarim: xodim faqat o'z yozuvlarini ko'radi; kutayotganini tahrirlaydi/o'chiradi ---- */
+async function stMine(){
+  const back='<button class="sb" id="mB">← قايتىش</button><h2>يازغانلىرىم</h2>';
+  const tk=t=>new Date(new Date(t).getTime()+5*36e5).toISOString(),day=t=>tk(t).slice(0,10),dd=d=>d.slice(8)+"."+d.slice(5,7)+"."+d.slice(0,4);
+  const pay=o=>o.lines[0]&&o.lines[0].kind==="pay",mon=l=>l.cur==="uzs"?fmt(l.price).replace(" $"," سوم"):fmt(l.price);
+  let rows=[],ed=null,pend=null,msg="";
+  const load=async()=>{stShow(back+'<p class="note">يۈكلىنىۋاتىدۇ…</p>');$("mB").onclick=staffHome;
+    try{const j=await post({action:"mine"});if(!j.ok)throw 0;rows=j.rows}catch(_){if(!$("mB"))return;stShow(back+'<p class="note">ئۇلىنىش يوق.</p><button class="sbig a" id="mR" style="padding:16px">قايتا سىناش</button>');$("mB").onclick=staffHome;$("mR").onclick=load;return}
+    if($("mB"))show()};
+  const fail=j=>{alert(j&&j.error==="locked"?"بۇ خاتىرە ئاللىقاچان تەستىقلانغان ياكى ئۆچۈرۈلگەن.":"ساقلانمىدى. قايتا سىناڭ.");ed=pend=null;load()};
+  const card=o=>{const w=o.status==="bekliyor",ok=o.status==="onaylandi",P=pay(o),miss=!P&&o.lines.some(l=>!(l.price>0));
+    const tot=P?mon(o.lines[0]):fmt(o.lines.reduce((a,l)=>a+(l.price||0)*l.qty,0));
+    return `<div class="nb"><div class="mk"><b dir="auto">${P?"💰 ":""}${esc(o.cname||"")}</b><span class="ms ${w?"w":ok?"o":"r"}">${w?"كۈتۈۋاتىدۇ":ok?"تەستىقلاندى":"رەت قىلىندى"}</span></div>
+    ${P?"":`<div class="ml">${o.lines.map(l=>esc(l.name)+" × "+l.qty+(l.price>0?" · "+fmt(l.price):" · ?")).join("<br>")}</div>`}
+    <div class="mk"><b dir="ltr">${tot}${miss?" + ?":""}</b><span class="nd">${tk(o.at).slice(11,16)}${o.rno?" · "+esc(o.rno):""}</span></div>
+    ${o.status==="reddedildi"?"":`<div class="nd" style="direction:rtl">${o.delivered||ok?"":"چەك مۇشتەرىگە بارمىدى"}${o.delivered?"✅ چەك مۇشتەرىگە بارغان":""}</div>`}
+    ${w?`<div class="na" style="margin-top:8px"><button data-e="${o.id}">تۈزىتىش</button><button class="dl" data-d="${o.id}">${pend===o.id?"جەزملەمسىز؟":"ئۆچۈرۈش"}</button></div>`:""}</div>`};
+  const show=()=>{let d="";
+    stShow(back+(msg?`<p class="note">${msg}</p>`:"")+`<div id="mL">${rows.map(o=>{const x=day(o.at);const h=x!==d?`<div class="md">${x===day(Date.now())?"بۈگۈن":dd(x)}</div>`:"";d=x;return h+card(o)}).join("")||'<p class="note">تېخى ھېچنېمە يازمىدىڭىز.</p>'}</div>`);
+    msg="";$("mB").onclick=staffHome;
+    $("mL").onclick=async e=>{const b=e.target.closest("button");if(!b||b.disabled)return;
+      if(b.dataset.e){pend=null;edit(rows.find(x=>x.id===b.dataset.e));return}
+      const id=b.dataset.d;if(pend!==id){const y=window.scrollY;pend=id;show();window.scrollTo(0,y);return}
+      b.disabled=true;b.textContent="…";pend=null;let j;try{j=await post({action:"mine_del",id});if(!j.ok)throw 0}catch(_){return fail(j)}
+      msg="ئۆچۈرۈلدى.";load()}};
+  const edit=o=>{if(!o)return;const P=pay(o);let cur=P?o.lines[0].cur||"usd":"",qs=o.lines.map(l=>l.qty);
+    stShow(`<button class="sb" id="mB">← قايتىش</button><h2 dir="auto">${esc(o.cname||"")}</h2>`+(P?`<div class="scur"><button id="cU">$ دوللار</button><button id="cS">سوم</button></div><input class="sf" id="mA" inputmode="decimal" dir="ltr" value="${Number(o.lines[0].price)}">`:o.lines.map((l,i)=>`<div class="mq"><span>${esc(l.name)}</span><span class="stp"><button data-i="${i}" data-s="-1">−</button><b id="mq${i}">${l.qty}</b><button class="pl" data-i="${i}" data-s="1">+</button></span></div>`).join("")+'<p class="note">0 قىلسىڭىز، شۇ تاۋار ئۆچىدۇ. باشقا تاۋار قوشۇش ئۈچۈن يېڭى سېتىش يېزىڭ.</p>')+`<button class="sbig a" id="mS" style="padding:18px">ساقلاش</button>`);
+    $("mB").onclick=show;
+    if(P){const c=()=>{$("cU").classList.toggle("on",cur==="usd");$("cS").classList.toggle("on",cur==="uzs")};c();$("cU").onclick=()=>{cur="usd";c()};$("cS").onclick=()=>{cur="uzs";c()}}
+    else document.querySelectorAll(".mq button").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;qs[i]=Math.max(0,qs[i]+Number(b.dataset.s));$("mq"+i).textContent=qs[i]});
+    $("mS").onclick=async()=>{const B={action:"mine_edit",id:o.id};
+      if(P){B.amount=Number(String($("mA").value).replace(/\s/g,"").replace(",","."));B.cur=cur;if(!(B.amount>0)){alert("سومىنى يېزىڭ");return}}
+      else{B.qty=qs;if(!qs.some(x=>x>0)){alert("ھەممىسى 0. ئۆچۈرمەكچى بولسىڭىز «ئۆچۈرۈش»نى بېسىڭ.");return}}
+      $("mS").disabled=true;$("mS").textContent="…";let j;try{j=await post(B);if(!j.ok)throw 0}catch(_){return fail(j)}
+      msg="ساقلاندى. "+(j.same?"":whyT(j));load()}};
+  load();
 }
 /* ---- Xodim daftari: faqat xodimning o'z telefonida (Telegram CloudStorage + localStorage). Tahrirlash va o'chirish bor ---- */
 const NB={
@@ -220,7 +260,7 @@ function stPay(c){
     $("sOk").disabled=true;$("sOk").textContent="…";
     try{const j=await post({action:"pay",cid:c.id,amount:a,cur,note:$("sN").value});if(!j.ok)throw 0;
       try{tg&&tg.HapticFeedback.notificationOccurred("success")}catch(_){}
-      stShow(`<div class="done"><div class="ck">✓</div><h3 dir="auto">${esc(c.name)}</h3><p class="note">${a} ${cur==="usd"?"$":"so'm"} — ساقلاندى. ئېگىسى تەستىقلايدۇ.</p><button class="sbig a" id="sH" style="padding:16px">ئاساسىي بەت</button></div>`);$("sH").onclick=staffHome}
+      stShow(`<div class="done"><div class="ck">✓</div><h3 dir="auto">${esc(c.name)}</h3><p class="note">${a} ${cur==="usd"?"$":"so'm"} — ساقلاندى.<br>${whyT(j)}<br>ئېگىسى تەستىقلىغاندىن كېيىن دەپتەرگە كىرىدۇ.</p><button class="sbig a" id="sH" style="padding:16px">ئاساسىي بەت</button></div>`);$("sH").onclick=staffHome}
     catch(_){$("sOk").disabled=false;$("sOk").textContent="ساقلاش";alert("ئەۋەتكىلى بولمىدى")}
   };
 }
