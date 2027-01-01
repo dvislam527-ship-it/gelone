@@ -83,6 +83,7 @@ textarea{width:100%;min-height:68px;border:1px solid var(--line);border-radius:1
 .sf{width:100%;padding:14px;border:1px solid var(--line);border-radius:14px;font:600 17px Manrope,system-ui,sans-serif;background:var(--bg);color:var(--fg);margin:6px 0}
 .sc{display:block;width:100%;text-align:start;padding:14px;margin:6px 0;border:1px solid var(--line);border-radius:14px;background:var(--card);font:700 17px Manrope,system-ui,sans-serif;color:var(--fg);cursor:pointer}
 .sbar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;background:#eef2f8;border-radius:14px;margin:8px 14px 0;font-weight:700}
+.nb{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin:8px 0}.nd{color:var(--mut);font-size:12px;direction:ltr;text-align:right}.nt{white-space:pre-wrap;margin:6px 0;font:600 16px Manrope,system-ui,sans-serif;word-break:break-word}.na{display:flex;gap:8px}.na button{flex:1;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:700 14px Manrope,system-ui,sans-serif}.na .dl{color:#c0392b}
 .scur{display:flex;gap:8px;margin:8px 0}.scur button{flex:1;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);font:800 16px Manrope,system-ui,sans-serif;color:var(--fg)}.scur button.on{background:var(--fg);color:var(--bg)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
@@ -152,8 +153,46 @@ const post=async o=>{const r=await fetch(API,{method:"POST",headers:{"Content-Ty
 function stShow(html){$("chips").innerHTML="";$("chips").hidden=true;$("bar").classList.add("hide");$("list").innerHTML='<div class="st">'+html+'</div>';window.scrollTo(0,0)}
 function staffHome(){
   staffCid=null;
-  stShow(`<h2>ئىش تاللاڭ</h2><button class="sbig a" id="sS">سېتىش<small>مۇشتەرى، تاۋار، سان</small></button><button class="sbig b" id="sP">پۇل ئالدىم<small>كىمدىن قانچە پۇل</small></button>`);
-  $("sS").onclick=()=>stPick("sale");$("sP").onclick=()=>stPick("pay");
+  stShow(`<h2>ئىش تاللاڭ</h2><button class="sbig a" id="sS">سېتىش<small>مۇشتەرى، تاۋار، سان</small></button><button class="sbig b" id="sP">پۇل ئالدىم<small>كىمدىن قانچە پۇل</small></button><button class="sbig" id="sD" style="background:#3b4a63">خاتىرە دەپتىرى<small>ئۆزىڭىز ئۈچۈن يېزىپ قويۇڭ</small></button>`);
+  $("sS").onclick=()=>stPick("sale");$("sP").onclick=()=>stPick("pay");$("sD").onclick=stNotes;
+}
+/* ---- Xodim daftari: faqat xodimning o'z telefonida (Telegram CloudStorage + localStorage). Tahrirlash va o'chirish bor ---- */
+const NB={
+  cs(){try{return tg&&tg.CloudStorage&&tg.isVersionAtLeast&&tg.isVersionAtLeast("6.9")?tg.CloudStorage:null}catch(_){return null}},
+  lsAll(){try{return JSON.parse(localStorage.getItem("gl_notes")||"[]")}catch(_){return []}},
+  lsSave(a){try{localStorage.setItem("gl_notes",JSON.stringify(a))}catch(_){}},
+  load(){return new Promise(res=>{
+    const local=NB.lsAll(),cs=NB.cs();if(!cs)return res(local);
+    let done=false;const fin=a=>{if(done)return;done=true;res(a)};setTimeout(()=>fin(local),2500);
+    cs.getKeys((e,keys)=>{if(e||!keys)return fin(local);const ks=keys.filter(k=>/^n\d+$/.test(k));if(!ks.length)return fin(local);
+      cs.getItems(ks,(e2,m)=>{if(e2||!m)return fin(local);const map={};local.forEach(n=>map[n.id]=n);
+        ks.forEach(k=>{try{const n=JSON.parse(m[k]);if(n&&n.id&&(!map[n.id]||(n.u||0)>(map[n.id].u||0)))map[n.id]=n}catch(_){}});
+        const a=Object.values(map);NB.lsSave(a);fin(a)})})})},
+  put(n){const a=NB.lsAll().filter(x=>x.id!==n.id);a.push(n);NB.lsSave(a);const cs=NB.cs();if(cs)try{cs.setItem("n"+n.id,JSON.stringify(n),()=>{})}catch(_){}},
+  del(id){NB.lsSave(NB.lsAll().filter(x=>x.id!==id));const cs=NB.cs();if(cs)try{cs.removeItem("n"+id,()=>{})}catch(_){}}
+};
+const fdt=t=>{const d=new Date(t),p=x=>String(x).padStart(2,"0");return p(d.getDate())+"."+p(d.getMonth()+1)+" "+p(d.getHours())+":"+p(d.getMinutes())};
+async function stNotes(){
+  let edit=null,pend=null;let all=await NB.load();
+  const show=()=>{
+    const L=all.slice().sort((a,b)=>(b.u||0)-(a.u||0));
+    stShow(`<button class="sb" id="nB">← قايتىش</button><h2>خاتىرە دەپتىرى</h2><textarea class="sf" id="nT" rows="4" maxlength="3500" placeholder="يېزىپ قويۇڭ…" dir="auto"></textarea><button class="sbig a" id="nOk" style="padding:16px;font-size:19px">${edit?"يېڭىلاش":"ساقلاش"}</button>${edit?'<button class="sb" id="nX">✕ بىكار قىلىش</button>':""}<div id="nL">${L.map(n=>`<div class="nb"><div class="nd">${fdt(n.u||0)}</div><div class="nt" dir="auto">${esc(n.t)}</div><div class="na"><button data-e="${esc(n.id)}">تەھرىرلەش</button><button class="dl" data-d="${esc(n.id)}">${pend===n.id?"جەزملەمسىز؟":"ئۆچۈرۈش"}</button></div></div>`).join("")||'<p class="note">تېخى خاتىرە يوق</p>'}</div><p class="note">خاتىرە مۇشۇ تېلېفونىڭىزدا ساقلىنىدۇ. ئېگىسى كۆرمەيدۇ.</p>`);
+    $("nT").value=edit?edit.t:"";
+    $("nB").onclick=staffHome;
+    if(edit)$("nX").onclick=()=>{edit=null;show()};
+    $("nOk").onclick=()=>{
+      const t=$("nT").value.trim();if(!t)return;
+      if(edit){edit={...edit,t,u:Date.now()};NB.put(edit);all=all.map(x=>x.id===edit.id?edit:x)}
+      else{const n={id:String(Date.now()),t,u:Date.now()};NB.put(n);all.push(n)}
+      edit=null;pend=null;show();
+    };
+    $("nL").onclick=e=>{
+      const b=e.target.closest("button");if(!b)return;
+      if(b.dataset.e){edit=all.find(x=>x.id===b.dataset.e)||null;pend=null;show();window.scrollTo(0,0)}
+      else if(b.dataset.d){const id=b.dataset.d;if(pend===id){NB.del(id);all=all.filter(x=>x.id!==id);pend=null;if(edit&&edit.id===id)edit=null}else pend=id;show()}
+    };
+  };
+  show();
 }
 function stPick(mode){
   const L=staff.customers;
